@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#045D3B">
+    <title>Cirox Business - V8.6 Pro</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    
+    <style>
+        :root{--primary:#045D3B;--accent:#10B981;--bg-body:#E2E8F0;--bg-app:#FFFFFF;--bg-card:#F8FAFC;--text-main:#0F172A;--text-sub:#64748B;--border:#E2E8F0;--danger:#EF4444;--warning:#F59E0B;--saas-admin:#4F46E5;--whatsapp:#25D366;--shadow-sm:0 1px 3px rgba(0,0,0,0.05);--shadow-md:0 4px 6px -1px rgba(0,0,0,0.08);--shadow-lg:0 10px 25px -5px rgba(0,0,0,0.15);--radius-md:6px;--radius-lg:10px;}
+        body.dark-mode{--primary:#059669;--accent:#34D399;--bg-body:#020617;--bg-app:#0F172A;--bg-card:#1E293B;--text-main:#F8FAFC;--text-sub:#94A3B8;--border:#334155;--saas-admin:#818CF8;}
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;max-width:100%;user-select:none;}
+        input,select,textarea{user-select:auto;} canvas,.currency-ticker span,.rates-container *{max-width:none!important;}
+        
+        html,body{height:100%;height:100dvh;width:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-y;font-size:11px;background-color:var(--bg-body);display:flex;justify-content:center;align-items:center;position:fixed;top:0;left:0;right:0;bottom:0;transition:background-color 0.3s;}
+        .app-container{width:100vw;max-width:450px;height:100%;height:100dvh;background-color:var(--bg-app);position:relative;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);overflow:hidden;transition:background-color 0.3s;overscroll-behavior:none;}
+        
+        #offline-banner,#impersonation-banner{display:none;color:#fff;padding:calc(4px + env(safe-area-inset-top,0px)) 10px 4px 10px;font-size:10px;font-weight:700;z-index:1001;flex-shrink:0;text-align:center;}
+        #offline-banner{background:var(--danger);} #impersonation-banner{background:#F59E0B;justify-content:space-between;align-items:center;}
+        .currency-ticker{background:var(--text-main);color:var(--bg-app);padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px;font-size:9px;font-weight:600;white-space:nowrap;overflow:hidden;display:flex;width:100%;flex-shrink:0;border-bottom:1px solid var(--primary);}
+        .currency-ticker span{display:inline-block;padding-left:100%;animation:ticker 25s linear infinite;} @keyframes ticker{0%{transform:translateX(0);}100%{transform:translateX(-100%);}}
+        .header{background-color:var(--bg-app);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;width:100%;}
+        .header .btn-icon{background:none;border:none;font-size:14px;color:var(--text-main);cursor:pointer;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:0.2s;}
+        .header-center{position:absolute;left:50%;transform:translateX(-50%);text-align:center;width:60%;display:flex;align-items:center;justify-content:center;gap:6px;} .header-center .title{font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;}
+        .conn-dot{font-size:8px;color:var(--danger);transition:color 0.3s;}
+        .view{display:none;flex-direction:column;height:100%;flex:1;width:100%;animation:fade 0.3s ease;background-color:var(--bg-card);overflow-y:auto;overflow-x:hidden;padding-bottom:calc(55px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;} .view.active{display:flex;}
+        #view-login{justify-content:center;align-items:center;background-color:var(--bg-body);padding:15px;} @keyframes fade{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+        .bottom-nav{position:absolute;bottom:0;left:0;width:100%;height:calc(48px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg-app);border-top:1px solid var(--border);display:none;justify-content:space-around;align-items:center;z-index:100;box-shadow:0 -4px 10px rgba(0,0,0,0.03);}
+        .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-sub);width:20%;height:100%;font-size:13px;cursor:pointer;transition:0.2s;} .nav-item span{font-size:8px;font-weight:600;margin-top:3px;} .nav-item.active{color:var(--primary);} .nav-item.active i{transform:translateY(-2px);}
+        
+        #toast-container{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:#0F172A;color:white;padding:10px 20px;border-radius:30px;font-size:11px;font-weight:600;z-index:100010;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:0.3s;margin-bottom:-20px;white-space:nowrap;} #toast-container.show{opacity:1;margin-bottom:0;}
+        .modal-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.8);z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+        .modal-content{background:var(--bg-app);width:85%;max-width:320px;border-radius:var(--radius-lg);padding:15px;box-shadow:var(--shadow-lg);animation:modalIn 0.3s ease; max-height:85vh; overflow-y:auto;} .modal-content h3{font-size:13px;color:var(--primary);margin-bottom:10px;display:flex;align-items:center;gap:6px; border-bottom:1px solid var(--border); padding-bottom:8px;} @keyframes modalIn{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+        .content{flex:1;padding:8px;width:100%;overflow-x:hidden;}
+        
+        .input-wrap{position:relative;width:100%;margin-bottom:8px;} .input-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-sub);font-size:11px;} .input-wrap input,.input-wrap select,.input-wrap textarea{width:100%;padding:8px 8px 8px 28px;border:1px solid var(--border);border-radius:var(--radius-md);font-size:11px;outline:none;background:var(--bg-app);color:var(--text-main);font-weight:500;appearance:none;} .input-wrap input:focus,.input-wrap select:focus,.input-wrap textarea:focus{border-color:var(--primary);}
+        .login-input input{padding:12px 12px 12px 34px!important;font-size:12px!important;border-radius:8px!important;} .login-input i{font-size:12px!important;left:12px!important;}
+        .btn{width:100%;padding:8px;border:none;border-radius:var(--radius-md);font-size:11px;font-weight:600;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;transition:0.2s;} .btn-primary{background-color:var(--primary);color:white;box-shadow:var(--shadow-md);} .btn-primary:active{transform:scale(0.98);} .btn-saas{background-color:var(--saas-admin);color:white;box-shadow:var(--shadow-md);} .btn-outline{background-color:transparent;border:1px solid var(--border);color:var(--text-main);margin-bottom:6px;}
+        .welcome-card{background:linear-gradient(135deg,var(--primary),#000000);border-radius:var(--radius-lg);padding:10px;color:white;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;} .data-card{background:var(--bg-app);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;margin-bottom:8px;width:100%;} .card-header{display:flex;justify-content:space-between;margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:4px;font-size:10px;font-weight:700;color:var(--primary);} .widget-title{font-size:9px;color:var(--text-sub);font-weight:700;text-transform:uppercase;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;}
+        .trend-btn{background:transparent;border:1px solid var(--border);color:var(--text-sub);font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;cursor:pointer;transition:0.2s;} .trend-btn.active{background:var(--primary);color:white;border-color:var(--primary);}
+        .form-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;width:100%;} .form-row label{font-size:9px;font-weight:700;color:var(--text-main);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:5px;} .amount-box{position:relative;flex:0 0 50%;max-width:145px;width:100%;min-width:0;} .amount-box input{width:100%;padding:6px 6px 6px 18px;border:1px solid var(--border);border-radius:6px;text-align:right;font-weight:700;background:var(--bg-body);color:var(--text-main);font-size:11px;min-width:0;} .amount-box .currency-symbol{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--text-sub);}
+        .delete-btn-sm{background:none;border:none;color:var(--danger);font-size:12px;padding:4px;cursor:pointer;transition:0.2s;flex-shrink:0;} .total-display{background:var(--primary);padding:8px;border-radius:var(--radius-md);text-align:center;margin-bottom:10px;color:white;width:100%;} .total-display span{font-size:9px;} .total-display h2{font-size:16px;margin-top:2px;} .admin-badge{background:#FEF3C7;color:#D97706;font-size:8px;padding:3px 8px;border-radius:10px;font-weight:700;display:inline-block;margin-top:4px;}
+        .log-item{padding:6px;border-bottom:1px solid var(--border);font-size:10px;color:var(--text-main); background:var(--bg-app); border-radius:6px; margin-bottom:6px; box-shadow:var(--shadow-sm);} .log-item span.time{color:var(--text-sub);font-size:8px;display:block;margin-top:2px;}
+        .currency-selector{display:flex;background:var(--bg-body);border-radius:6px;padding:2px;margin-bottom:8px;width:100%;} .curr-btn{flex:1;padding:4px;border:none;background:transparent;font-weight:700;font-size:9px;color:var(--text-sub);cursor:pointer;border-radius:4px;transition:0.3s;} .curr-btn.active{background:var(--bg-app);color:var(--primary);box-shadow:var(--shadow-sm);}
+        .stock-cat-card{padding:0!important;overflow:hidden;width:100%;} .stock-cat-header{padding:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:var(--bg-app);border-bottom:1px solid var(--border);font-size:10px;} .stock-cat-content{display:none;padding:6px 8px;background:var(--bg-body);} .stock-item{background:var(--bg-app);border-radius:6px;padding:6px;margin-bottom:6px;border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:0.3s;width:100%;} .stock-item.critical{background:#FEF2F2;border-color:#FCA5A5;} .stock-item b{font-size:10px;}
+        .stock-calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px;width:100%;} .stock-col{min-width:0;width:100%;} .stock-col label{display:block;font-size:7px;color:var(--text-sub);font-weight:700;margin-bottom:2px;text-transform:uppercase;} .stock-col input{width:100%;min-width:0;padding:3px 2px;border:1px solid var(--border);border-radius:4px;text-align:center;font-weight:700;font-size:10px;background:var(--bg-body);color:var(--text-main);} .stock-satilan-kutu{background:var(--primary);color:white;border-radius:4px;padding:2px 4px;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:center;min-width:40px;}
+        #loader{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg-app);z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity 0.3s;} .spinner{border:4px solid var(--border);border-top:4px solid var(--primary);border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin-bottom:10px;} @keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+        
+        #qr-reader{width:100%; border-radius:8px; border:2px solid var(--primary); background:var(--bg-body); margin-bottom:10px; padding: 10px;}
+        #qr-reader button {background:var(--primary); color:white; border:none; padding:8px 15px; border-radius:6px; margin:5px; font-weight:bold; cursor:pointer;}
+        #qr-reader select {padding:6px; border-radius:6px; margin:5px; border:1px solid var(--border); max-width: 90%;}
+        #qr-reader a, #qr-reader__dashboard_section_swaplink, #qr-reader__dashboard_section_csr span {display:none !important;} 
+
+        /* YENİ EKLENEN UTILITY CLASSLAR */
+        .text-center { text-align: center; }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .text-saas { color: var(--saas-admin); }
+        .text-white { color: #fff; }
+        .bg-saas { background-color: var(--saas-admin); }
+        .bg-danger { background-color: var(--danger); }
+        .bg-accent { background-color: var(--accent); }
+        .flex-gap { display: flex; gap: 8px; }
+        .justify-start { justify-content: flex-start; }
+        .mb-10 { margin-bottom: 10px; }
+        .mb-20 { margin-bottom: 20px; }
+        .mt-10 { margin-top: 10px; }
+        .gap-8 { gap: 8px; }
+        .search-input { width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 12px; outline: none; background: var(--bg-app); color: var(--text-main); }
+        .scroll-list { max-height: 200px; overflow-y: auto; margin-bottom: 10px; }
+        .check-list { background: var(--bg-body); padding: 8px; border-radius: 6px; margin-bottom: 10px; font-size: 11px; border: 1px solid var(--border); }
+        .doc-upload-box { background: var(--bg-body); padding: 10px; border-radius: 8px; border: 1px dashed var(--primary); }
+        .doc-upload-box label { font-size: 10px; color: var(--primary); font-weight: 700; display: block; margin-bottom: 8px; text-align: center; }
+
+        /* YETKİ GİZLEMELERİ */
+        body:not(.role-superadmin) .superadmin-only {display:none!important;}
+        body:not(.role-owner):not(.role-superadmin):not(.role-admin) .owner-only{display:none!important;} 
+        body.role-user .admin-only{display:none!important;} 
+        body.role-user .read-only-input{pointer-events:none;opacity:0.7;background-color:var(--bg-body);} 
+        body.role-cashier .dashboard-charts{display:none!important;} 
+        body.role-cashier #nav-ciro-btn{display:none!important;} 
+        body.role-cashier .cashier-hidden{display:none!important;}
+    </style>
+</head>
+<body>
+
+<div id="loader"><div class="spinner"></div><div style="font-size: 12px; font-weight: 700; color: var(--text-sub);" id="loader-text">Sistem Yükleniyor...</div></div>
+<div id="toast-container"></div>
+<input type="file" id="existing-exp-file" accept="image/*,application/pdf" style="display:none;" onchange="handleExistingReceiptUpload(event)">
+
+<div class="app-container" id="app">
+    <div id="offline-banner"><i class="fas fa-wifi"></i> İNTERNET BAĞLANTISI YOK</div>
+    <div class="currency-ticker"><span id="ticker-text">Piyasa verileri yükleniyor...</span></div>
+    
+    <div id="impersonation-banner">
+        <span><i class="fas fa-user-secret"></i> İzleme: <span id="imp-biz-name">İşletme</span></span>
+        <button type="button" onclick="exitImpersonation()" style="background: #fff; color: #F59E0B; border: none; padding: 4px 8px; border-radius: 4px; font-weight: 800; cursor: pointer; font-size: 9px;">ÇIKIŞ</button>
+    </div>
+
+    <!-- MODALLAR -->
+    <div class="modal-overlay" id="modal-alert" style="z-index:10006;"><div class="modal-content text-center"><div style="font-size: 30px; color: var(--warning); margin-bottom: 10px;"><i class="fas fa-exclamation-triangle"></i></div><h3 style="justify-content: center; border:none;">Sistem Uyarısı</h3><p id="alert-msg" style="font-size: 11px; color: var(--text-sub); margin-bottom: 15px; font-weight: 500;"></p><button type="button" class="btn btn-primary" onclick="closeAlert()">Tamam</button></div></div>
+    
+    <div class="modal-overlay" id="modal-confirm" style="z-index:10005;"><div class="modal-content text-center"><div style="font-size: 30px; color: var(--danger); margin-bottom: 10px;"><i class="fas fa-question-circle"></i></div><h3 style="justify-content: center; border:none;">Onay Gerekiyor</h3><p id="confirm-msg" style="font-size: 11px; color: var(--text-sub); margin-bottom: 15px; font-weight: 500;"></p><div class="flex-gap"><button type="button" class="btn btn-outline" style="flex: 1; margin-bottom: 0;" onclick="closeConfirm(false)">İptal</button><button type="button" class="btn btn-primary bg-danger" style="flex: 1;" onclick="closeConfirm(true)">Evet, Onayla</button></div></div></div>
+
+    <div class="modal-overlay" id="modal-stock-alert"><div class="modal-content text-center" style="border: 2px solid var(--danger);"><div style="font-size: 30px; color: var(--danger); margin-bottom: 10px;"><i class="fas fa-box-open"></i></div><h3 style="justify-content: center; color: var(--danger); border:none;">Kritik Stok Uyarısı</h3><p style="font-size: 10px; color: var(--text-sub); margin-bottom: 10px;">Aşağıdaki ürünlerin stoku düşmüştür!</p><div id="low-stock-list" style="text-align: left; background: var(--bg-body); padding: 8px; border-radius: 6px; font-size: 10px; margin-bottom: 15px; max-height: 150px; overflow-y: auto;"></div><button type="button" class="btn btn-primary bg-danger" onclick="closeModal('modal-stock-alert')">Anladım</button></div></div>
+    
+    <div class="modal-overlay" id="modal-switch-branch"><div class="modal-content"><h3><i class="fas fa-building"></i> İşletme / Şube Değiştir</h3><div id="branch-list-container" class="scroll-list"></div><button type="button" class="btn btn-primary" onclick="closeModal('modal-switch-branch')">Kapat</button></div></div>
+
+    <!-- SÜPER ADMİN: İŞLETME DÜZENLEME MODALI -->
+    <div class="modal-overlay" id="modal-saas-biz-edit">
+        <div class="modal-content">
+            <h3><i class="fas fa-edit"></i> İşletme Düzenle</h3>
+            <input type="hidden" id="edit-biz-id">
+            <div class="input-wrap"><i class="fas fa-store"></i><input type="text" id="edit-biz-name" placeholder="İşletme Adı"></div>
+            <div class="input-wrap"><i class="fas fa-file-invoice"></i><input type="text" id="edit-biz-tax" placeholder="Vergi No"></div>
+            <div class="flex-gap mt-10">
+                <button type="button" class="btn btn-outline" style="margin-bottom:0;" onclick="closeModal('modal-saas-biz-edit')">İptal</button>
+                <button type="button" class="btn btn-saas" onclick="saveBizEdit()">Güncelle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PATRON: PERSONEL EVRAK YÜKLEME MODALI -->
+    <div class="modal-overlay" id="modal-staff-docs">
+        <div class="modal-content">
+            <h3><i class="fas fa-folder-open"></i> Personel Evrakları</h3>
+            <p id="staff-doc-name" style="font-size:10px; color:var(--text-sub); margin-bottom:10px;"></p>
+            <input type="hidden" id="current-doc-user-id">
+            
+            <div class="input-wrap doc-upload-box">
+                <label><i class="fas fa-upload"></i> Yeni Evrak Yükle (Kimlik, Sözleşme vb.)</label>
+                <div class="flex-gap">
+                    <input type="text" id="doc-title" placeholder="Evrak Adı (Örn: Kimlik Fotokopisi)" style="flex:2; margin-bottom:0;">
+                    <input type="file" id="doc-file" accept="image/*,application/pdf" style="flex:1; font-size:9px; border:none; background:transparent;">
+                </div>
+                <button type="button" class="btn btn-primary mt-10" onclick="uploadStaffDoc()">Yükle</button>
+            </div>
+            
+            <div id="staff-docs-list" class="scroll-list" style="margin-top:10px; max-height:150px;"></div>
+            <button type="button" class="btn btn-outline mt-10" style="margin-bottom:0;" onclick="closeModal('modal-staff-docs')">Kapat</button>
+        </div>
+    </div>
+
+    <!-- SÜPER ADMİN: KULLANICI DÜZENLEME MODALI -->
+    <div class="modal-overlay" id="modal-saas-user-edit">
+        <div class="modal-content" style="max-height:85vh; overflow-y:auto;">
+            <h3><i class="fas fa-user-shield"></i> Kullanıcı Yetkilendirme</h3>
+            <input type="hidden" id="saas-edit-user-email">
+            <div class="input-wrap"><i class="fas fa-user"></i><input type="text" id="saas-edit-user-name" placeholder="Ad Soyad"></div>
+            <div class="input-wrap"><i class="fas fa-user-tag"></i><select id="saas-edit-user-role"><option value="user">Çalışan</option><option value="cashier">Kasiyer</option><option value="owner">Yönetici/Patron</option><option value="superadmin">Süper Admin</option></select></div>
+            
+            <div class="widget-title">ERİŞEBİLECEĞİ İŞLETMELER</div>
+            <div id="saas-edit-branches" class="check-list scroll-list" style="max-height:120px;"></div>
+
+            <div class="widget-title">ÖZEL YETKİLER</div>
+            <div class="check-list">
+                <div class="form-row justify-start gap-8 mb-10"><input type="checkbox" id="saas-perm-past"><label for="saas-perm-past">Geçmişi Gör</label></div>
+                <div class="form-row justify-start gap-8 mb-10"><input type="checkbox" id="saas-perm-ciro"><label for="saas-perm-ciro">Ciro Sekmesi</label></div>
+                <div class="form-row justify-start gap-8 mb-10"><input type="checkbox" id="saas-perm-stock"><label for="saas-perm-stock">Stok Sekmesi</label></div>
+                <div class="form-row justify-start gap-8 mb-10"><input type="checkbox" id="saas-perm-expense"><label for="saas-perm-expense">Gider Sekmesi</label></div>
+                <div class="form-row justify-start gap-8"><input type="checkbox" id="saas-perm-logs"><label for="saas-perm-logs">Logları Gör</label></div>
+            </div>
+            <div class="flex-gap mt-10">
+                <button type="button" class="btn btn-outline" style="margin-bottom:0;" onclick="closeModal('modal-saas-user-edit')">İptal</button>
+                <button type="button" class="btn btn-saas" onclick="saveSaasUserEdit()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SÜPER ADMİN: İŞLETME KULLANICILARINI GÖR MODALI -->
+    <div class="modal-overlay" id="modal-saas-biz-users">
+        <div class="modal-content">
+            <h3><i class="fas fa-users"></i> İşletme Kullanıcıları</h3>
+            <div id="saas-biz-users-list" class="scroll-list" style="max-height:250px;"></div>
+            <button type="button" class="btn btn-saas" onclick="closeModal('modal-saas-biz-users')">Kapat</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-expense"><div class="modal-content"><h3><i class="fas fa-file-invoice-dollar"></i> Yeni Gider Ekle</h3><div class="input-wrap"><i class="fas fa-tags"></i><select id="new-exp-cat" onchange="checkNewExpCategory(this.value)"></select></div><div class="input-wrap" id="custom-exp-cat-row" style="display: none;"><i class="fas fa-plus"></i><input type="text" id="new-custom-exp-cat-name" placeholder="Kategori Adı..."></div><div class="input-wrap"><i class="fas fa-pen"></i><input type="text" id="new-exp-name" placeholder="Gider Adı"></div><div class="input-wrap"><i class="fas fa-lira-sign"></i><input type="text" inputmode="decimal" id="new-exp-val" placeholder="Tutar (Örn: 15.50)"></div><div class="input-wrap doc-upload-box"><label><i class="fas fa-paperclip"></i> Fiş/Fatura Yükle (Resim/PDF)</label><input type="file" id="new-exp-file" accept="image/*,application/pdf" style="font-size: 10px; border:none; background:transparent;"></div><div class="flex-gap"><button type="button" class="btn btn-outline" style="margin-bottom:0;" onclick="closeModal('modal-expense')">İptal</button><button type="button" class="btn btn-primary" onclick="addNewExpense()">Ekle</button></div></div></div>
+
+    <div class="modal-overlay" id="modal-receipt"><div class="modal-content text-center" style="max-width: 92%; width: 360px;"><h3><i class="fas fa-file-invoice"></i> Belge Görüntüleyici</h3><img id="receipt-img" src="" alt="Belge" style="width: 100%; height: auto; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border); display:none;"><div id="receipt-pdf-placeholder" style="display:none; padding:20px; background:var(--bg-body); border-radius:8px; margin-bottom:10px; border:2px dashed var(--border);"><i class="fas fa-file-pdf text-danger" style="font-size:45px; margin-bottom:10px;display:block;"></i><p style="font-size:12px; font-weight:bold; color:var(--text-main); margin-bottom:12px;">PDF Belgesi</p><button type="button" class="btn btn-primary mb-10" onclick="openPDFNewTab()"><i class="fas fa-external-link-alt"></i> PDF'i Aç / Görüntüle</button><button type="button" class="btn btn-outline" style="border-color:var(--accent);color:var(--accent);" onclick="downloadCurrentDoc()"><i class="fas fa-download"></i> Telefona İndir</button></div><div class="flex-gap mt-10"><button type="button" class="btn btn-outline text-danger admin-only" style="border-color:var(--danger); margin-bottom:0;" onclick="deleteCurrentReceipt()"><i class="fas fa-trash"></i> Sil</button><button type="button" class="btn btn-primary" onclick="closeModal('modal-receipt')">Kapat</button></div></div></div>
+
+    <div class="modal-overlay" id="modal-receivable"><div class="modal-content"><h3><i class="fas fa-hand-holding-usd"></i> Yeni Alacak/Çek Ekle</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
+        <button type="button" id="rec-type-nakit" class="btn btn-primary" style="flex-direction:column;gap:3px;padding:8px;" onclick="setRecType('nakit')"><i class="fas fa-coins"></i><span style="font-size:9px;">NAKİT</span></button>
+        <button type="button" id="rec-type-kart" class="btn btn-outline" style="flex-direction:column;gap:3px;padding:8px;" onclick="setRecType('kart')"><i class="fas fa-credit-card"></i><span style="font-size:9px;">KREDİ KARTI</span></button>
+        <button type="button" id="rec-type-cek" class="btn btn-outline" style="flex-direction:column;gap:3px;padding:8px;" onclick="setRecType('cek')"><i class="fas fa-money-check-alt"></i><span style="font-size:9px;">ÇEK</span></button>
+    </div>
+    <input type="hidden" id="rec-type" value="nakit">
+    <div class="input-wrap"><i class="fas fa-user"></i><input type="text" id="rec-payer" placeholder="Borçlu Kişi/Firma"></div><div class="input-wrap"><i class="fas fa-lira-sign"></i><input type="text" inputmode="decimal" id="rec-amount" placeholder="Tutar (₺)"></div><div class="input-wrap" style="background: var(--bg-body); padding: 5px; border-radius: 8px;"><label style="font-size:9px; color:var(--text-sub); display:block; margin-bottom:2px; font-weight:700;">Vade / Ödeme Tarihi:</label><input type="date" id="rec-date" style="background: transparent; border: none; padding: 0; width:100%;"></div><div class="input-wrap"><i class="fas fa-sticky-note"></i><input type="text" id="rec-note" placeholder="Not (Opsiyonel)"></div><div class="flex-gap mt-10"><button type="button" class="btn btn-outline" style="margin-bottom:0;" onclick="closeModal('modal-receivable')">İptal</button><button type="button" class="btn btn-primary" onclick="saveReceivable()">Ekle</button></div></div></div>
+
+    <div class="modal-overlay" id="modal-filter-chart"><div class="modal-content"><h3><i class="fas fa-chart-area"></i> Özel Tarih Analizi</h3><div class="flex-gap mb-10"><div class="input-wrap" style="flex:1; margin:0;"><i class="fas fa-calendar"></i><input type="date" id="filter-start" style="padding-left:25px;"></div><div class="input-wrap" style="flex:1; margin:0;"><i class="fas fa-calendar"></i><input type="date" id="filter-end" style="padding-left:25px;"></div></div><div class="input-wrap"><i class="fas fa-filter"></i><select id="filter-type"><option value="net">Net Ciro (Gelir - Gider)</option><option value="pos">Sadece POS</option><option value="nakit">Sadece Nakit</option><option value="tym">Sanal (T+Y+M)</option><option value="multinet">Multinet</option><option value="metropol">Metropol</option><option value="sodexo">Sodexo</option><option value="ticket">Ticket</option><option value="pluxee">Pluxee</option></select></div><button type="button" class="btn btn-primary mb-10" onclick="generateFilterChart()">Grafiği Çiz</button><div class="total-display mb-10" style="padding:6px;"><span>Seçili Aralık Toplamı</span><h2 id="filter-total-display">0.00 ₺</h2></div><div style="height: 140px; width: 100%; margin-bottom: 10px; background:var(--bg-card); border-radius:var(--radius-md); padding:4px;"><canvas id="filterCanvas"></canvas></div><button type="button" class="btn btn-outline" style="margin:0;" onclick="closeModal('modal-filter-chart')">Kapat</button></div></div>
+
+    <div class="modal-overlay" id="modal-stock"><div class="modal-content"><h3 id="stock-modal-title"><i class="fas fa-box-open"></i> Yeni Ürün Ekle</h3><div class="input-wrap"><i class="fas fa-layer-group"></i><select id="new-item-cat" onchange="checkNewCategory(this.value)"></select></div><div class="input-wrap" id="custom-cat-row" style="display: none;"><i class="fas fa-plus"></i><input type="text" id="new-custom-cat-name" placeholder="Kategori Adı..."></div><div class="input-wrap"><i class="fas fa-cube"></i><input type="text" id="new-item-name" placeholder="Ürün Adı"></div><div class="input-wrap"><i class="fas fa-lira-sign"></i><input type="text" inputmode="decimal" id="new-item-price" placeholder="Birim Fiyatı ₺"></div><div class="input-wrap"><i class="fas fa-bell"></i><input type="text" inputmode="decimal" id="new-item-threshold" placeholder="Kritik Eşik (Örn: 5)"></div><div class="flex-gap mt-10"><div class="input-wrap" style="flex:1; margin:0;"><i class="fas fa-barcode"></i><input type="text" id="new-item-barcode" placeholder="Barkod (Opsiyonel)"></div><button type="button" class="btn btn-primary" style="width: 45px; margin:0; padding:0;" onclick="openScanner('new-item-barcode', false)"><i class="fas fa-camera"></i></button></div><div class="flex-gap mt-10"><button type="button" class="btn btn-outline" style="margin-bottom:0;" onclick="closeModal('modal-stock')">İptal</button><button type="button" id="btn-stock-save" class="btn btn-primary" onclick="saveProductToStock()">Kaydet</button></div></div></div>
+
+    <div class="modal-overlay" id="modal-scanner"><div class="modal-content text-center"><h3 style="border:none; justify-content:center; margin-bottom:5px;"><i class="fas fa-barcode"></i> Barkod Okut</h3><div id="qr-reader"></div><button type="button" class="btn btn-outline bg-danger text-white mt-10" style="border:none;" onclick="closeScanner()">Kapat</button></div></div>
+
+    <div class="modal-overlay" id="modal-reminder"><div class="modal-content"><h3><i class="fas fa-bell"></i> Hatırlatıcı Ekle</h3><div class="input-wrap"><i class="fas fa-calendar-alt"></i><input type="datetime-local" id="rem-datetime" required style="padding-left:30px;"></div><div class="input-wrap"><textarea id="rem-note" rows="3" placeholder="Notunuz..." style="resize:none; padding-left:10px;"></textarea></div><div class="flex-gap"><button type="button" class="btn btn-outline" style="margin-bottom:0;" onclick="closeModal('modal-reminder')">İptal</button><button type="button" class="btn btn-primary" onclick="addReminder()">Kaydet</button></div></div></div>
+
+    <!-- GÖRÜNÜMLER (VIEWS) -->
+    <div id="view-login" class="view active">
+        <form id="loginForm" style="width: 100%; max-width: 300px; display: flex; flex-direction: column; background: var(--bg-app); padding: 25px 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+            <div class="text-center mb-20"><img src="https://i.hizliresim.com/8f38gpl.png" onerror="this.onerror=null; this.src='https://i.hizliresim.com/8f38gpl.jpg'" alt="Logo" style="width: 140px; height: auto; margin-bottom: 10px;"><p style="font-size:11px; color:var(--text-sub); font-weight:700;">İşletme Yönetim Sistemi v8.5</p></div>
+            <div class="input-wrap login-input"><i class="fas fa-envelope"></i><input type="email" id="login-email" placeholder="E-Posta Adresi" required></div>
+            <div class="input-wrap login-input"><i class="fas fa-lock"></i><input type="password" id="login-password" placeholder="Şifre" required></div>
+            <button type="submit" class="btn btn-primary mt-10" style="padding: 12px; font-size: 13px; font-weight: 800; text-transform:uppercase;">Giriş Yap</button>
+        </form>
+    </div>
+
+    <div id="view-superadmin" class="view">
+        <div class="header bg-saas">
+            <button type="button" class="btn-icon"></button>
+            <div class="header-center"><div class="title text-white">SÜPER ADMİN <i class="fas fa-circle conn-dot"></i></div></div>
+            <button type="button" class="btn-icon text-white" onclick="fullLogOut()"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+        <div class="content">
+            <div class="total-display bg-saas"><span>Toplam İşletme</span><h2 id="saas-total-business">0</h2></div>
+            
+            <div class="data-card">
+                <div class="card-header"><span class="text-saas"><i class="fas fa-building"></i> Yeni İşletme Kur</span></div>
+                <div class="input-wrap"><i class="fas fa-store"></i><input type="text" id="saas-b-name" placeholder="İşletme Adı"></div>
+                <div class="input-wrap"><i class="fas fa-file-invoice"></i><input type="text" id="saas-b-tax" placeholder="Vergi No"></div>
+                <div class="input-wrap"><i class="fas fa-envelope"></i><input type="email" id="saas-b-email" placeholder="Patron E-Posta"></div>
+                <div class="input-wrap"><i class="fas fa-lock"></i><input type="password" id="saas-b-pass" placeholder="Şifre"></div>
+                <button type="button" class="btn btn-saas" onclick="createBusiness()">Kurulum Yap</button>
+            </div>
+            
+            <div class="flex-gap mb-10">
+                <button type="button" class="btn btn-saas" id="tab-saas-biz" onclick="switchSaasTab('biz')">İşletmeler</button>
+                <button type="button" class="btn btn-outline" style="margin-bottom:0;" id="tab-saas-users" onclick="switchSaasTab('users')">Kullanıcılar</button>
+            </div>
+            
+            <div id="saas-biz-section" class="data-card">
+                <div class="card-header"><span style="color: var(--text-main);"><i class="fas fa-list"></i> İşletme Listesi</span></div>
+                <input type="text" id="search-saas-biz" class="search-input" placeholder="İşletme Ara..." onkeyup="renderSaasBiz()">
+                <div id="saas-business-list">Yükleniyor...</div>
+            </div>
+
+            <div id="saas-users-section" class="data-card" style="display:none;">
+                <div class="card-header"><span style="color: var(--text-main);"><i class="fas fa-users"></i> Tüm Kullanıcılar</span></div>
+                <input type="text" id="search-saas-users" class="search-input" placeholder="İsim veya Mail Ara..." onkeyup="renderSaasUsers()">
+                <div id="saas-users-list">Yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-staff-management" class="view"><div class="header"><button type="button" class="btn-icon" onclick="goBack()"><i class="fas fa-arrow-left"></i></button><div class="header-center"><div class="title">Personeller <i class="fas fa-circle conn-dot"></i></div></div><button type="button" class="btn-icon"></button></div><div class="content"><div class="data-card"><div class="card-header"><span><i class="fas fa-user-plus"></i> Kullanıcı Ekle/Düzenle</span></div><div class="input-wrap"><i class="fas fa-user"></i><input type="text" id="staff-name" placeholder="Ad Soyad"></div><div class="input-wrap"><i class="fas fa-envelope"></i><input type="email" id="staff-email" placeholder="E-Posta (Düzenlenemez)"></div><div class="input-wrap"><i class="fas fa-lock"></i><input type="password" id="staff-pass" placeholder="Şifre"></div><div class="input-wrap"><i class="fas fa-user-tag"></i><select id="staff-role"><option value="user">Çalışan</option><option value="cashier">Kasiyer</option><option value="owner">Yönetici / Patron</option></select></div><div class="widget-title mt-10 owner-only">ÇALIŞAN YETKİLERİ</div><div class="check-list owner-only"><div class="form-row justify-start gap-8 mb-10"><input type="checkbox" id="perm-past"><label for="perm-past" style="cursor:pointer; flex:none;">Geçmişi Görebilir</label></div><div class="form-row justify-start gap-8 mb-10"><input type="checkbox" id="perm-ciro"><label for="perm-ciro" style="cursor:pointer; flex:none;">Ciro Sekmesine Girebilir</label></div><div class="form-row justify-start gap-8 mb-10"><input type="checkbox" id="perm-stock"><label for="perm-stock" style="cursor:pointer; flex:none;">Stok Sekmesine Girebilir</label></div><div class="form-row justify-start gap-8 mb-10"><input type="checkbox" id="perm-expense"><label for="perm-expense" style="cursor:pointer; flex:none;">Giderleri Görebilir</label></div><div class="form-row justify-start gap-8"><input type="checkbox" id="perm-logs"><label for="perm-logs" style="cursor:pointer; flex:none;">Logları Görebilir</label></div></div><div class="widget-title owner-only">ŞUBE ERİŞİMİ (Sonradan Atama)</div><div id="staff-branches-container" class="owner-only check-list"></div><div class="flex-gap"><button type="button" class="btn btn-outline" style="flex:1" onclick="clearStaffForm()">İptal</button><button type="button" id="btn-staff-save" class="btn btn-primary" style="flex:2" onclick="saveStaff()">Kaydet</button></div></div><div class="data-card"><div class="card-header"><span><i class="fas fa-users"></i> Personel Listesi</span></div><input type="text" id="search-staff" class="search-input" placeholder="Personel Ara..." onkeyup="loadStaffList()"><div id="staff-list-container">Kayıt Yok...</div></div></div></div>
+
+    <div id="view-settings" class="view"><div class="header"><button type="button" class="btn-icon" onclick="goBack()"><i class="fas fa-arrow-left"></i></button><div class="header-center"><div class="title">AYARLAR <i class="fas fa-circle conn-dot"></i></div></div><button type="button" class="btn-icon"></button></div><div class="content"><button type="button" class="btn btn-outline" onclick="window.location.reload(true)" style="margin-bottom: 8px; background: var(--bg-app); border-color: var(--warning); color: var(--warning);"><i class="fas fa-sync"></i> Arayüzü Yenile</button><button type="button" class="btn btn-primary mb-10" onclick="requestNotifPerm()"><i class="fas fa-bell"></i> Bildirim İzni Ver</button><div class="data-card"><div class="card-header"><span><i class="fas fa-user-circle"></i> Profil</span></div><div class="form-row"><label>Ad:</label> <b id="set-name">-</b></div><div class="form-row"><label>E-Posta:</label> <b id="set-email">-</b></div><div class="form-row"><label>Yetki:</label> <b id="set-role" style="color:var(--primary); text-transform:uppercase;">-</b></div></div><div class="data-card"><div class="card-header"><span><i class="fas fa-key"></i> Şifre Değiştir</span></div><div class="input-wrap"><i class="fas fa-lock"></i><input type="password" id="set-new-pass" placeholder="Yeni Şifre"></div><button type="button" class="btn btn-primary" onclick="changePassword()">Güncelle</button></div><div class="data-card admin-only"><div class="card-header"><span><i class="fas fa-download"></i> Raporlar</span></div><div class="flex-gap mb-10"><button type="button" class="btn btn-outline" style="flex:1; margin:0;" onclick="exportData('ciro')">Ciro CSV</button><button type="button" class="btn btn-primary" style="flex:1; margin:0;" onclick="exportPDF()">Ciro PDF</button></div><button type="button" class="btn btn-outline" onclick="exportData('gider')">Gider CSV</button><button type="button" class="btn btn-outline" style="margin-bottom:0;" onclick="exportData('stok')">Stok CSV</button></div></div></div>
+
+    <div id="view-dashboard" class="view"><div class="header"><button type="button" class="btn-icon" onclick="toggleDarkMode()"><i class="fas fa-moon" id="dark-icon"></i></button><div class="header-center"><div class="title">ANA PANEL <i class="fas fa-circle conn-dot"></i></div></div><div class="flex-gap"><button type="button" class="btn-icon" onclick="openSettings()"><i class="fas fa-cog"></i></button><button type="button" class="btn-icon text-danger" onclick="isAdminImpersonating ? exitImpersonation() : fullLogOut()"><i class="fas fa-sign-out-alt"></i></button></div></div><div class="content"><div class="welcome-card"><div><h2 id="dash-biz-name" style="font-size: 14px; font-weight: 800;">İŞLETME</h2><p id="dash-greeting" style="font-size: 10px; opacity: 0.9;">Hoş Geldiniz,</p><div class="admin-badge" id="dash-role-badge">Yetki</div></div><div style="font-size: 24px; opacity: 0.8;"><i class="fas fa-chart-line"></i></div></div><div class="flex-gap mb-10"><button type="button" class="btn btn-outline owner-only" style="flex:1; margin:0;" onclick="navigate('view-staff-management')"><i class="fas fa-users"></i> Personeller</button><button type="button" id="btn-switch-branch" class="btn btn-outline text-warning" style="flex:1; margin:0; display:none; border-color:var(--warning);" onclick="openSwitchBranchModal()"><i class="fas fa-building"></i> Şubelerim</button></div><button type="button" class="btn btn-primary cashier-show mb-10" style="display:none; padding:12px; font-size:13px;" onclick="openTodayDaily()"><i class="fas fa-cash-register"></i> BUGÜNÜN KASASI</button><div class="flex-gap mb-10 admin-only"><button type="button" class="btn btn-primary bg-saas" style="flex:1; padding:12px;" onclick="navigate('view-receivables')"><i class="fas fa-hand-holding-usd"></i> ALACAK/ÇEK</button><button type="button" id="btn-logs" class="btn btn-outline" style="flex:1; padding:12px; margin:0; display:none;" onclick="navigate('view-logs')"><i class="fas fa-history"></i> GEÇMİŞ</button></div><div class="dashboard-charts"><div class="data-card"><div class="card-header"><span id="pie-chart-header-text"><i class="fas fa-chart-pie"></i> Gelir/Gider Dağılımı</span></div><div style="height: 120px; width: 100%;"><canvas id="pieChart"></canvas></div></div><div class="data-card"><div class="card-header"><span><i class="fas fa-chart-area"></i> Gider</span></div><div style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 2px;" id="dash-total-exp">0 ₺</div><div style="font-size: 10px; color: var(--text-sub); margin-bottom: 8px;">Aylık Toplam Gider</div><hr style="border:0; border-top:1px solid var(--border); margin:8px 0;"><div class="widget-title"><span>Ciro Trendi</span><div class="flex-gap"><button type="button" class="trend-btn active" onclick="setTrend('7d', this)">7G</button><button type="button" class="trend-btn" onclick="setTrend('1m', this)">1A</button></div></div><div style="height: 80px; width: 100%;"><canvas id="miniTrendChart"></canvas></div></div></div></div></div>
+
+    <div id="view-receivables" class="view"><div class="header"><button type="button" class="btn-icon" onclick="goBack()"><i class="fas fa-arrow-left"></i></button><div class="header-center"><div class="title">Alacak & Çek <i class="fas fa-circle conn-dot"></i></div></div><button type="button" class="btn-icon"></button></div><div class="content">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px;">
+        <div style="background:var(--bg-app);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;">
+            <i class="fas fa-coins" style="color:var(--accent);font-size:14px;"></i>
+            <div style="font-size:8px;color:var(--text-sub);font-weight:700;margin-top:2px;">NAKİT</div>
+            <div style="font-size:12px;font-weight:800;color:var(--text-main);" id="total-nakit">0 ₺</div>
+        </div>
+        <div style="background:var(--bg-app);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;">
+            <i class="fas fa-credit-card" style="color:var(--saas-admin);font-size:14px;"></i>
+            <div style="font-size:8px;color:var(--text-sub);font-weight:700;margin-top:2px;">KREDİ KARTI</div>
+            <div style="font-size:12px;font-weight:800;color:var(--text-main);" id="total-kart">0 ₺</div>
+        </div>
+        <div style="background:var(--bg-app);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;">
+            <i class="fas fa-money-check-alt" style="color:var(--warning);font-size:14px;"></i>
+            <div style="font-size:8px;color:var(--text-sub);font-weight:700;margin-top:2px;">ÇEK</div>
+            <div style="font-size:12px;font-weight:800;color:var(--text-main);" id="total-cek">0 ₺</div>
+        </div>
+    </div>
+    <div class="total-display bg-saas" style="margin-bottom:8px;"><span>Bekleyen Toplam Alacak</span><h2 id="total-receivables">0.00 ₺</h2></div>
+    <div style="display:flex;gap:4px;margin-bottom:8px;">
+        <button type="button" id="rfil-all" class="btn btn-primary" style="flex:1;padding:5px;font-size:9px;" onclick="filterReceivables('all')">Tümü</button>
+        <button type="button" id="rfil-nakit" class="btn btn-outline" style="flex:1;padding:5px;font-size:9px;" onclick="filterReceivables('nakit')"><i class="fas fa-coins"></i> Nakit</button>
+        <button type="button" id="rfil-kart" class="btn btn-outline" style="flex:1;padding:5px;font-size:9px;" onclick="filterReceivables('kart')"><i class="fas fa-credit-card"></i> Kart</button>
+        <button type="button" id="rfil-cek" class="btn btn-outline" style="flex:1;padding:5px;font-size:9px;" onclick="filterReceivables('cek')"><i class="fas fa-money-check-alt"></i> Çek</button>
+    </div>
+    <button type="button" class="btn btn-primary bg-saas mb-10" onclick="openModal('modal-receivable')"><i class="fas fa-plus"></i> Yeni Alacak Ekle</button>
+    <div id="receivables-container">Yükleniyor...</div></div></div>
+
+    <div id="view-logs" class="view"><div class="header"><button type="button" class="btn-icon" onclick="goBack()"><i class="fas fa-arrow-left"></i></button><div class="header-center"><div class="title">Son İşlemler <i class="fas fa-circle conn-dot"></i></div></div><button type="button" class="btn-icon"></button></div><div class="content"><div class="data-card" style="padding:4px;"><div class="card-header" style="margin-bottom:0; border:none;"><span><i class="fas fa-history"></i> İşlem Kayıtları (Son 50)</span></div></div><div id="logs-container">Yükleniyor...</div></div></div>
+
+    <div id="view-ciro" class="view"><div class="header"><button type="button" class="btn-icon"></button><div class="header-center"><div class="title">Ciro Takvimi <i class="fas fa-circle conn-dot"></i></div></div><button type="button" class="btn-icon"></button></div><div class="content"><button type="button" class="btn btn-outline admin-only mb-10 bg-app" onclick="openFilterModal()"><i class="fas fa-filter"></i> Özel Tarih ve Tür Analizi</button><div class="flex-gap mb-10"><div class="input-wrap" style="flex: 1; margin:0;"><select id="sel-year" onchange="buildCalendar()"></select></div><div class="input-wrap" style="flex: 1; margin:0;"><select id="sel-month" onchange="buildCalendar()"><option value="1">Ocak</option><option value="2">Şubat</option><option value="3">Mart</option><option value="4">Nisan</option><option value="5">Mayıs</option><option value="6">Haziran</option><option value="7">Temmuz</option><option value="8">Ağustos</option><option value="9">Eylül</option><option value="10">Ekim</option><option value="11">Kasım</option><option value="12">Aralık</option></select></div></div><div style="background: var(--bg-app); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; margin-bottom: 12px; height: 120px; box-shadow: var(--shadow-sm);"><canvas id="revenueChart"></canvas></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;" id="days-container"></div></div></div>
+
+    <div id="view-daily" class="view"><div class="header"><button type="button" class="btn-icon" onclick="goBack()"><i class="fas fa-arrow-left"></i></button><div class="header-center"><div class="title"><span id="daily-title">GÜNLÜK CİRO</span> <i class="fas fa-circle conn-dot"></i></div></div><button type="button" class="btn-icon"></button></div><div class="content" style="padding-top: 6px;"><div style="display:flex; justify-content:flex-end; margin-bottom:8px;"><button type="button" class="btn btn-outline admin-only" style="width:auto; padding:6px 12px; margin:0;" onclick="clearDailyInputs()"><i class="fas fa-trash"></i> Kasa Sil</button></div><div id="daily-capture-area" style="background:var(--bg-card); padding-bottom:8px;"><div class="total-display cashier-hidden" id="normal-total-display"><span style="font-size: 10px;">GÜNLÜK NET CİRO</span><h2 id="daily-total-display" style="font-size: 18px;">0.00 ₺</h2></div><div class="data-card" style="border-left: 3px solid var(--accent);"><div class="card-header"><span><i class="fas fa-money-bill-wave text-accent"></i> Gelirler</span></div><div class="form-row"><label>POS</label> <div class="amount-box"><span class="currency-symbol">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input" id="val-pos" oninput="calcDailyTotal()"></div></div><div class="form-row"><label>NAKİT</label> <div class="amount-box"><span class="currency-symbol">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input" id="val-nakit" oninput="calcDailyTotal()"></div></div><div class="form-row"><label>Sanal (T+Y+M)</label> <div class="amount-box"><span class="currency-symbol">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input" id="val-tym" oninput="calcDailyTotal()"></div></div><hr style="border:0; border-top:1px dashed var(--border); margin:6px 0;"><div class="form-row"><label>MULTİNET</label> <div class="amount-box"><span class="currency-symbol">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input" id="val-multinet" oninput="calcDailyTotal()"></div></div><div class="form-row"><label>METROPOL</label> <div class="amount-box"><span class="currency-symbol">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input" id="val-metropol" oninput="calcDailyTotal()"></div></div><div class="form-row"><label>SODEXO</label> <div class="amount-box"><span class="currency-symbol">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input" id="val-sodexo" oninput="calcDailyTotal()"></div></div><div class="form-row"><label>TİCKET</label> <div class="amount-box"><span class="currency-symbol">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input" id="val-ticket" oninput="calcDailyTotal()"></div></div><div class="form-row"><label>PLUXEE</label> <div class="amount-box"><span class="currency-symbol">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input" id="val-pluxee" oninput="calcDailyTotal()"></div></div></div><div class="data-card" style="border-left: 3px solid var(--danger);"><div class="card-header"><span><i class="fas fa-minus-circle text-danger"></i> Giderler</span></div><div class="form-row"><label>N. GİDER</label> <div class="amount-box"><span class="currency-symbol text-danger">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input text-danger" id="val-ngider" oninput="calcDailyTotal()"></div></div><div class="form-row"><label>P. GİDER</label> <div class="amount-box"><span class="currency-symbol text-danger">₺</span><input type="text" inputmode="decimal" class="data-entry read-only-input text-danger" id="val-pgider" oninput="calcDailyTotal()"></div></div></div></div><div class="flex-gap"><button type="button" class="btn cashier-hidden" style="background: var(--whatsapp); color: white; flex: 1;" onclick="shareWhatsApp()"><i class="fab fa-whatsapp"></i> Paylaş</button><button type="button" class="btn btn-primary" style="flex: 2; font-size:13px;" onclick="saveDaily()"><i class="fas fa-save"></i> Kaydet</button></div></div></div>
+
+    <div id="view-expense" class="view"><div class="header"><button type="button" class="btn-icon"></button><div class="header-center"><div class="title">Giderler <i class="fas fa-circle conn-dot"></i></div></div><button type="button" class="btn-icon"></button></div><div class="content"><div class="flex-gap mb-10"><div class="input-wrap" style="flex: 1;"><select id="exp-sel-year" onchange="loadExpenseMonth()"></select></div><div class="input-wrap" style="flex: 1;"><select id="exp-sel-month" onchange="loadExpenseMonth()"><option value="1">Ocak</option><option value="2">Şubat</option><option value="3">Mart</option><option value="4">Nisan</option><option value="5">Mayıs</option><option value="6">Haziran</option><option value="7">Temmuz</option><option value="8">Ağustos</option><option value="9">Eylül</option><option value="10">Ekim</option><option value="11">Kasım</option><option value="12">Aralık</option></select></div></div><div class="total-display bg-danger"><span>Aylık Toplam Sabit Gider</span><h2 id="expense-total-display">0.00 ₺</h2></div><div class="flex-gap mb-10"><button type="button" class="btn btn-outline admin-only" style="margin:0; flex:2;" onclick="openModal('modal-expense')"><i class="fas fa-plus"></i> Yeni Gider Ekle</button><button type="button" class="btn" style="background: var(--whatsapp); color: white; flex:1;" onclick="shareExpenses()"><i class="fab fa-whatsapp"></i></button></div><div id="expenses-container"></div></div></div>
+
+    <div id="view-stock" class="view"><div class="header"><button type="button" class="btn-icon"></button><div class="header-center"><div class="title">Stok <i class="fas fa-circle conn-dot"></i></div></div><button type="button" class="btn-icon"></button></div><div class="content"><div class="flex-gap mb-10"><div class="input-wrap" style="flex: 1;"><select id="stock-sel-year" onchange="loadStockMonth()"></select></div><div class="input-wrap" style="flex: 1;"><select id="stock-sel-month" onchange="loadStockMonth()"><option value="1">Ocak</option><option value="2">Şubat</option><option value="3">Mart</option><option value="4">Nisan</option><option value="5">Mayıs</option><option value="6">Haziran</option><option value="7">Temmuz</option><option value="8">Ağustos</option><option value="9">Eylül</option><option value="10">Ekim</option><option value="11">Kasım</option><option value="12">Aralık</option></select></div></div><div class="flex-gap mb-10"><button type="button" id="btn-tab-all" class="btn btn-primary" style="flex:1" onclick="switchStockTab('all')">Tüm Stok</button><button type="button" id="btn-tab-sold" class="btn btn-outline" style="flex:1" onclick="switchStockTab('sold')">Satılanlar Özeti</button></div><div id="view-stock-all"><div class="flex-gap mb-10"><input type="text" id="stock-search" placeholder="Arama yap veya Barkod okut..." class="search-input" style="flex:1; margin:0;" oninput="filterStocks()"><button type="button" class="btn btn-primary" style="width:auto; margin:0;" onclick="openScanner('stock-search', true)"><i class="fas fa-barcode"></i></button></div><div class="currency-selector"><button type="button" class="curr-btn active" onclick="setCurrency('TRY', this)">TRY</button><button type="button" class="curr-btn" onclick="setCurrency('USD', this)">USD</button><button type="button" class="curr-btn" onclick="setCurrency('EUR', this)">EUR</button></div><div class="total-display"><span>Genel Stok Değeri</span><h2 id="grand-total-display">0.00 ₺</h2></div><div class="flex-gap mb-10"><button type="button" class="btn btn-outline admin-only" style="margin:0; flex:2;" onclick="openStockModal()"><i class="fas fa-plus"></i> Yeni Ürün Ekle</button><button type="button" class="btn" style="background: var(--whatsapp); color: white; flex:1;" onclick="shareStock()"><i class="fab fa-whatsapp"></i></button></div><div id="stock-container"></div></div><div id="view-stock-sold" style="display:none;"><div class="data-card" style="border-left: 3px solid var(--accent);"><div class="card-header"><span>Satılanlar Özeti</span></div><div id="stock-sold-container"></div></div></div></div></div>
+
+    <div id="view-calendar" class="view"><div class="header"><button type="button" class="btn-icon"></button><div class="header-center"><div class="title">Takvim <i class="fas fa-circle conn-dot"></i></div></div><button type="button" class="btn-icon"></button></div><div class="content"><div class="flex-gap mb-10"><div class="input-wrap" style="flex: 1; margin:0;"><select id="rem-sel-year" onchange="buildReminderCalendar()"></select></div><div class="input-wrap" style="flex: 1; margin:0;"><select id="rem-sel-month" onchange="buildReminderCalendar()"><option value="1">Ocak</option><option value="2">Şubat</option><option value="3">Mart</option><option value="4">Nisan</option><option value="5">Mayıs</option><option value="6">Haziran</option><option value="7">Temmuz</option><option value="8">Ağustos</option><option value="9">Eylül</option><option value="10">Ekim</option><option value="11">Kasım</option><option value="12">Aralık</option></select></div></div><div class="data-card" style="padding: 12px; margin-bottom: 15px;" id="rem-calendar-grid"></div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px;"><h4 style="font-size:12px; color:var(--primary); font-weight:800;" id="reminders-title">Tüm Ay</h4><button type="button" class="btn btn-primary admin-only" style="width:auto; padding: 6px 12px;" onclick="openModal('modal-reminder')"><i class="fas fa-plus"></i> Ekle</button></div><div id="reminders-container">Yükleniyor...</div></div></div>
+
+    <div id="bottom-nav" class="bottom-nav">
+        <div class="nav-item active" onclick="navigate('view-dashboard')"><i class="fas fa-home"></i><span>PANEL</span></div>
+        <div class="nav-item" id="nav-ciro-btn" onclick="navigate('view-ciro')"><i class="fas fa-chart-line"></i><span>CİRO</span></div>
+        <div class="nav-item" id="nav-stock-btn" onclick="navigate('view-stock')"><i class="fas fa-boxes"></i><span>STOK</span></div>
+        <div class="nav-item" id="nav-expense-btn" onclick="navigate('view-expense')"><i class="fas fa-file-invoice-dollar"></i><span>GİDER</span></div>
+        <div class="nav-item" id="nav-calendar-btn" onclick="navigate('view-calendar')"><i class="fas fa-calendar-alt"></i><span>TAKVİM</span></div>
+    </div>
+</div>
+
+<script>
+    const el=id=>document.getElementById(id);
+    const setTxt=(id,txt)=>{if(el(id))el(id).innerText=txt;};
+    let viewStack=['view-login']; let activeModals=[];
+    let currentUser=null; let userRole=null; let userPerms={}; 
+    let currentBusinessId=null; let currentBusinessName=null; let userBranchesObj={};
+    let revChartInstance=null; let miniChartInstance=null; let pieChartInstance=null; let filterChartInstance=null;
+    let currentTrendPeriod='7d'; let isAdminImpersonating=false; let currentCurrency='TRY';
+    let currentEditDate=null; let dailyNet=0; let dailyExp=0; let confirmCallback=null;
+    let openStockCats={}; let isOffline=false; let html5QrcodeScanner=null; let reminderInterval=null; let currentUploadExpId=null; let currentViewingDoc=null; let currentEditUserId=null; let currentEditStockId=null; let currentBase64PDF=null;
+    let exchangeRates={'TRY':1,'USD':32,'EUR':34,'GOLD':2500}; let saasTab='biz';
+    const dailyFields=['pos','nakit','tym','multinet','metropol','sodexo','ticket','pluxee','ngider','pgider'];
+    const incomeFields=['pos','nakit','tym','multinet','metropol','sodexo','ticket','pluxee'];
+    const expenseFields=['ngider','pgider'];
+    const monthNames=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+    let globalDB={users:{},businesses:{},businessData:{}}; 
+
+    const firebaseConfig={apiKey:"AIzaSyC5EN10RYBC-gOTxQxFC7bLOzExQfh6xgc",authDomain:"cirox-business.firebaseapp.com",projectId:"cirox-business",databaseURL:"https://cirox-business-default-rtdb.europe-west1.firebasedatabase.app/"};
+    firebase.initializeApp(firebaseConfig); const database=firebase.database();
+
+    // Service Worker: Blob URL yerine daha güvenilir yöntem
+    if ('serviceWorker' in navigator) {
+        const swCode = `
+self.addEventListener('push', e => {
+    let data = e.data ? e.data.json() : {title:'Cirox', body:''};
+    e.waitUntil(self.registration.showNotification(data.title, {
+        body: data.body, icon: 'https://i.hizliresim.com/8f38gpl.png', badge: 'https://i.hizliresim.com/8f38gpl.png', vibrate: [200,100,200]
+    }));
+});
+self.addEventListener('notificationclick', e => { e.notification.close(); clients.openWindow('/'); });`;
+        try {
+            const blob = new Blob([swCode], {type: 'application/javascript'});
+            const swUrl = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swUrl).then(r => { window.swReg = r; }).catch(() => {});
+        } catch(e) {}
+    }
+
+    async function hashPassword(msg){const buf=new TextEncoder().encode(msg);const h=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+    window.parseNum=v=>{if(!v&&v!==0)return 0;if(typeof v==='number')return v;let s=v.toString().trim();if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');let n=parseFloat(s);return isNaN(n)?0:n;};
+    window.escapeHTML=s=>!s?'':s.toString().replace(/[&<>'"]/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[t]||t));
+    const safeEmail=e=>!e?'':e.toString().toLowerCase().replace(/\./g,'_');
+    window.showToast=m=>{let t=el('toast-container');t.innerHTML=`<i class="fas fa-check"></i> ${escapeHTML(m)}`;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);};
+    window.showAlert=m=>{el('alert-msg').innerText=m;el('modal-alert').style.display='flex';activeModals.push('modal-alert');history.pushState({modal:'modal-alert'},'','');};
+    window.closeAlert=()=>{el('modal-alert').style.display='none';activeModals=activeModals.filter(m=>m!=='modal-alert');if(history.state&&history.state.modal==='modal-alert')history.back();};
+    window.showConfirm=(m,c)=>{el('confirm-msg').innerText=m;confirmCallback=c;el('modal-confirm').style.display='flex';activeModals.push('modal-confirm');history.pushState({modal:'modal-confirm'},'','');};
+    window.closeConfirm=r=>{el('modal-confirm').style.display='none';activeModals=activeModals.filter(m=>m!=='modal-confirm');if(history.state&&history.state.modal==='modal-confirm')history.back();if(r&&confirmCallback)confirmCallback();};
+    window.updateDBNode=async(p,v)=>{if(isOffline){showToast("Çevrimdışı");return;}try{return await database.ref('cirox_data/'+p).set(v);}catch(e){showAlert("Bağlantı hatası");throw e;}};
+
+    window.logAction=a=>{if(!currentBusinessId)return;database.ref(`cirox_data/businessData/${currentBusinessId}/logs`).push({user:currentUser.name,act:a,time:Date.now()}).then(r=>{let p=r.parent;p.once('value',s=>{if(s.numChildren()>50){let k=Object.keys(s.val());p.child(k[0]).remove();}});});};
+
+    document.addEventListener('focusout',e=>{if(e.target.tagName.toLowerCase()==='input'){let p=e.target.closest('.stock-item');if(!p)setTimeout(window.refreshCurrentView,200);}});
+    window.refreshCurrentView=()=>{
+        if(!currentUser)return;let cv=viewStack[viewStack.length-1];let t=document.activeElement?document.activeElement.tagName.toLowerCase():'';let isT=(t==='input'||t==='textarea'||t==='select');
+        if(cv==='view-dashboard')window.updateDashboardStats();else if(cv==='view-ciro')window.buildCalendar();
+        else if(cv==='view-daily'){if(!isT&&currentEditDate){let r=(globalDB.businessData[currentBusinessId]?.dailyRecords||{})[currentEditDate]||{};dailyFields.forEach(x=>{let i=el(`val-${x}`);if(i)i.value=r[x]||'';});window.calcDailyTotal();}else if(currentEditDate)window.calcDailyTotal();}
+        else if(cv==='view-expense'&&!isT)window.loadExpenseMonth();else if(cv==='view-stock'&&!isT)window.loadStockMonth();else if(cv==='view-calendar'&&!isT)window.buildReminderCalendar();else if(cv==='view-staff-management'&&!isT)window.loadStaffList();else if(cv==='view-superadmin'&&!isT)window.renderSaas();else if(cv==='view-receivables'&&!isT)window.loadReceivables();else if(cv==='view-logs'&&!isT)window.loadLogs();
+    };
+
+    window.processFile=(f,c)=>{
+        if(!f)return c(null);
+        if(f.type==="application/pdf"){if(f.size>2*1024*1024){showToast("Max 2MB PDF yükleyebilirsiniz!"); c(null); return;}let r=new FileReader();r.onload=e=>c(e.target.result);r.readAsDataURL(f);}
+        else if(f.type.startsWith("image/")){let r=new FileReader();r.onload=e=>{let i=new Image();i.onload=()=>{let canvas=document.createElement('canvas');let ctx=canvas.getContext('2d');let w=i.width;let h=i.height;if(w>800){h*=800/w;w=800;}if(h>800){w*=800/h;h=800;}canvas.width=w;canvas.height=h;ctx.drawImage(i,0,0,w,h);c(canvas.toDataURL('image/jpeg',0.6));};i.src=e.target.result;};r.readAsDataURL(f);}
+        else{showToast("Sadece Resim/PDF"); c(null);}
+    };
+
+    window.downloadCurrentDoc = () => {
+        if (!currentBase64PDF) return;
+        try {
+            // Mobil için en güvenilir yöntem: a tag ile data URI
+            let a = document.createElement('a');
+            a.href = currentBase64PDF;
+            a.download = 'Cirox_Evrak_' + Date.now() + '.pdf';
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => document.body.removeChild(a), 500);
+            showToast("İndirme Başladı");
+        } catch (e) { showToast("İndirme başarısız, 'PDF Aç' butonunu kullanın."); }
+    };
+
+    window.openPDFNewTab = () => {
+        if (!currentBase64PDF) return;
+        try {
+            // Base64'ü blob'a çevir, yeni sekmede aç
+            let byteStr = atob(currentBase64PDF.split(',')[1]);
+            let arr = new Uint8Array(byteStr.length);
+            for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
+            let blob = new Blob([arr], { type: 'application/pdf' });
+            let url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch(e) { showToast("Tarayıcınız PDF görüntülemeyi desteklemiyor."); }
+    };
+
+    window.fetchCurrency=async()=>{try{let res=await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');let d=await res.json();if(d&&d.usd){exchangeRates['USD']=d.usd.try;exchangeRates['EUR']=d.usd.try/d.usd.eur;let ou=d.usd.xau?1/d.usd.xau:2500;let gr=(ou/31.1034)*d.usd.try*1.025;let t=el('ticker-text');if(t)t.innerHTML=`&nbsp;&nbsp;USD: ${exchangeRates['USD'].toFixed(2)} ₺ &nbsp;•&nbsp; EUR: ${exchangeRates['EUR'].toFixed(2)} ₺ &nbsp;•&nbsp; GR ALTIN: ${gr.toFixed(0)} ₺ &nbsp;•&nbsp; ÇEYREK: ${(gr*1.64).toFixed(0)} ₺ &nbsp;•&nbsp; TAM: ${(gr*6.54).toFixed(0)} ₺ &nbsp;&nbsp;`;}}catch(e){}}
+    setInterval(window.fetchCurrency,30000);
+
+    window.startListeners=()=>{
+        if(userRole==='superadmin' && !isAdminImpersonating){database.ref('cirox_data').off();database.ref('cirox_data').on('value',s=>{globalDB=s.val()||{users:{},businesses:{},businessData:{}};localStorage.setItem('cirox_db_backup',JSON.stringify(globalDB));window.refreshCurrentView();});}
+        else if(currentBusinessId){
+            database.ref('cirox_data/users').off();database.ref('cirox_data/users').on('value',s=>{globalDB.users=s.val()||{};if(viewStack[viewStack.length-1]==='view-staff-management')window.loadStaffList();});
+            database.ref(`cirox_data/businessData/${currentBusinessId}`).off();database.ref(`cirox_data/businessData/${currentBusinessId}`).on('value',s=>{if(!globalDB.businessData)globalDB.businessData={};globalDB.businessData[currentBusinessId]=s.val()||{};localStorage.setItem('cirox_db_backup',JSON.stringify(globalDB));window.refreshCurrentView();});
+            window.startReminderChecker();
+        }
+    };
+
+    window.requestNotifPerm=()=>{if("Notification" in window){Notification.requestPermission().then(p=>showToast(p==="granted"?"İzin Onaylandı!":"İzin Verilmedi!"));}};
+
+    window.checkRemindersNow=()=>{
+        if(!currentBusinessId||!globalDB.businessData[currentBusinessId])return;
+        let r=globalDB.businessData[currentBusinessId].reminders||{},now=new Date();
+        for(let k in r){if(!r[k].isNotified&&now>=new Date(r[k].datetime)){database.ref(`cirox_data/businessData/${currentBusinessId}/reminders/${k}/isNotified`).set(true);window.sendPush("Hatirlatici",r[k].note);if(viewStack[viewStack.length-1]==='view-calendar')window.buildReminderCalendar();}}
+        let recs=globalDB.businessData[currentBusinessId].receivables||{};
+        for(let k in recs){if(recs[k].type==='cek'&&!recs[k].isNotified){let d=new Date(recs[k].dueDate);let diff=(d-now)/(1000*3600*24);if(diff<=3&&diff>=0){database.ref(`cirox_data/businessData/${currentBusinessId}/receivables/${k}/isNotified`).set(true);window.sendPush("Cek Vadesi Yaklasti",recs[k].payer+" / "+recs[k].amount+" TL");if(viewStack[viewStack.length-1]==='view-receivables')window.loadReceivables();}}}
+    };
+
+    window.startReminderChecker=()=>{
+        if(reminderInterval)clearInterval(reminderInterval);
+        reminderInterval=setInterval(window.checkRemindersNow,60000);
+        window.checkRemindersNow();
+        if(!window._visListenerAdded){window._visListenerAdded=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.checkRemindersNow();});}
+    };
+
+    window.sendPush=(t,b)=>{
+        if(window.swReg)window.swReg.showNotification(t,{body:b,icon:'https://i.hizliresim.com/8f38gpl.png',vibrate:[200,100,200]}).catch(()=>{});
+        else if("Notification" in window&&Notification.permission==="granted")new Notification(t,{body:b,icon:'https://i.hizliresim.com/8f38gpl.png'});
+        if("vibrate" in navigator)navigator.vibrate([200,100,200]); showToast(`🔔 BİLDİRİM: ${t} - ${b}`);
+    };
+
+    window.checkLowStockAlerts=()=>{
+        if(userRole==='cashier')return;let y=new Date().getFullYear(),m=new Date().getMonth()+1,bd=globalDB.businessData[currentBusinessId];if(!bd||!bd.stockRecords||!bd.stockRecords[`${y}-${m}`])return;
+        let ls=Object.values(bd.stockRecords[`${y}-${m}`]).filter(i=>(i.qty||0)<=(i.threshold||5));
+        if(ls.length>0){let h='';ls.forEach(i=>h+=`<div style="padding:4px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;"><span>${escapeHTML(i.name)}</span> <b style="color:var(--danger)">Kalan: ${i.qty||0}</b></div>`);el('low-stock-list').innerHTML=h;el('modal-stock-alert').style.display='flex';activeModals.push('modal-stock-alert');}
+    };
+
+    window.initDB=async()=>{
+        window.fetchCurrency();let dp=database.ref('cirox_data').once('value');let tp=new Promise(r=>setTimeout(()=>r("T"),4000));
+        Promise.race([dp,tp]).then(res=>{
+            el('loader').style.opacity='0';setTimeout(()=>el('loader').style.display='none',500);
+            if(res==="T"){isOffline=true;el('offline-banner').style.display='block';let b=localStorage.getItem('cirox_db_backup');if(b)globalDB=JSON.parse(b);else return showAlert("İnternet yok!");}
+            else if(res.exists())globalDB=res.val();else{globalDB={users:{"admin@test_com":{pass:"a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3",role:"superadmin",name:"Admin"}},businesses:{},businessData:{}};database.ref('cirox_data').set(globalDB);}
+            
+            let se=localStorage.getItem('cirox_email'),sp=localStorage.getItem('cirox_pass');
+            if(se&&sp&&globalDB.users[safeEmail(se)]&&globalDB.users[safeEmail(se)].pass===sp){
+                processLogin(se, globalDB.users[safeEmail(se)], true);
+            }else window.navigate('view-login');
+        }).catch(e=>{isOffline=true;el('offline-banner').style.display='block';let b=localStorage.getItem('cirox_db_backup');if(b){globalDB=JSON.parse(b);el('loader').style.display='none';}else el('loader-text').innerHTML="İnternet Yok!";});
+        database.ref('.info/connected').on('value',s=>document.querySelectorAll('.conn-dot').forEach(d=>d.style.color=s.val()?'var(--accent)':'var(--danger)'));
+    };
+
+    window.toggleDarkMode=()=>{document.body.classList.toggle('dark-mode');let d=document.body.classList.contains('dark-mode');localStorage.setItem('ciroxDark',d?'yes':'no');if(el('dark-icon'))el('dark-icon').className=d?'fas fa-sun':'fas fa-moon';let cv=viewStack[viewStack.length-1];if(cv==='view-dashboard')window.updateDashboardStats();if(cv==='view-ciro')window.buildCalendar();if(cv==='view-calendar')window.buildReminderCalendar();};
+    window.applyRBAC=r=>{document.body.className='';document.body.classList.add('role-'+r);if(localStorage.getItem('ciroxDark')==='yes')document.body.classList.add('dark-mode');};
+    window.fullLogOut=()=>{localStorage.clear();location.reload(true);};
+
+    window.applyPermissions=perms=>{
+        el('nav-ciro-btn').style.display=perms.ciro?'flex':'none';
+        el('nav-stock-btn').style.display=perms.stock?'flex':'none';
+        el('nav-expense-btn').style.display=perms.expense?'flex':'none';
+        if(el('btn-logs'))el('btn-logs').style.display=perms.logs?'flex':'none';
+        
+        if(!perms.past){
+            let cm=new Date().getMonth()+1;
+            ['exp-sel-month','stock-sel-month','rem-sel-month','sel-month'].forEach(id=>{
+                let s=el(id); if(s){Array.from(s.options).forEach(o=>{if(parseInt(o.value)!==cm)o.disabled=true;}); s.value=cm;}
+            });
+        }
+    };
+
+    window.processLogin=(email, userObj, isAuto=false)=>{
+        let se=safeEmail(email);
+        currentUser={email:email,name:userObj.name,canViewLogs:userObj.canViewLogs||false};
+        
+        userRole = userObj.role;
+        if(userRole === 'admin') userRole = 'owner';
+        
+        userBranchesObj=userObj.branches || {[userObj.bId]:true};
+        currentBusinessId=Object.keys(userBranchesObj)[0];
+        
+        if(userRole==='superadmin'||userRole==='owner'){
+            userPerms={past:true,ciro:true,stock:true,expense:true,logs:true};
+        }else{
+            userPerms=userObj.permissions || {past:false,ciro:false,stock:false,expense:false,logs:false};
+        }
+        
+        applyRBAC(userRole);
+        applyPermissions(userPerms);
+        
+        if(userRole==='superadmin'){
+            let imp=localStorage.getItem('cirox_imp_biz');
+            if(imp&&globalDB.businesses[imp]) window.impersonateBusiness(imp);
+            else{ window.renderSaas(); window.navigate('view-superadmin'); }
+        }else{
+            currentBusinessName=(globalDB.businesses[currentBusinessId]||{}).name||"İşletme";
+            setTxt('dash-biz-name',currentBusinessName);setTxt('dash-greeting',`İyi Çalışmalar, ${userObj.name}`);
+            if(userRole==='cashier'){setTxt('dash-role-badge','Kasiyer');document.querySelectorAll('.cashier-show').forEach(e=>e.style.display='block');}else setTxt('dash-role-badge','Patron / Yönetici');
+            window.navigate('view-dashboard');
+            setTimeout(checkLowStockAlerts,1000);
+        }
+        
+        if(!isOffline)startListeners();
+    };
+
+    el('loginForm').addEventListener('submit',async e=>{
+        e.preventDefault();if(!globalDB.users)return;
+        let em=el('login-email').value.trim(),pa=el('login-password').value.trim(),se=safeEmail(em),u=globalDB.users[se];
+        if(!u)return showAlert("Kullanıcı bulunamadı.");
+        let ih=await hashPassword(pa);
+        if(u.pass!==ih&&u.pass!==pa)return showAlert("Hatalı Şifre!");
+        if(u.pass===pa)database.ref('cirox_data/users/'+se+'/pass').set(ih); 
+        
+        localStorage.setItem('cirox_email',em);localStorage.setItem('cirox_pass',ih);
+        processLogin(em, u, false);
+        if("Notification" in window&&Notification.permission!=="granted")Notification.requestPermission();
+    });
+
+    window.openSwitchBranchModal=()=>{
+        let h=''; Object.keys(userBranchesObj).forEach(k=>{let b=globalDB.businesses[k];if(b)h+=`<div class="log-item" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="switchBranch('${k}')"><b><i class="fas fa-store"></i> ${escapeHTML(b.name)}</b> ${k===currentBusinessId?'<i class="fas fa-check" style="color:var(--accent)"></i>':''}</div>`;});
+        el('branch-list-container').innerHTML=h; openModal('modal-switch-branch');
+    };
+    window.switchBranch=id=>{
+        if(currentBusinessId) database.ref(`cirox_data/businessData/${currentBusinessId}`).off(); 
+        currentBusinessId=id;currentBusinessName=globalDB.businesses[id].name;
+        setTxt('dash-biz-name',currentBusinessName);closeModal('modal-switch-branch');
+        window.startListeners(); window.refreshCurrentView(); showToast(currentBusinessName+" Geçildi");
+    };
+
+    // --- SÜPER ADMİN / İŞLETME DÜZENLEME / EVRAK YÜKLEME ---
+    window.switchSaasTab=t=>{
+        saasTab=t; 
+        if(t==='biz'){el('tab-saas-biz').className='btn btn-saas';el('tab-saas-users').className='btn btn-outline'; el('saas-biz-section').style.display='block';el('saas-users-section').style.display='none';}
+        else{el('tab-saas-biz').className='btn btn-outline';el('tab-saas-users').className='btn btn-saas'; el('saas-biz-section').style.display='none';el('saas-users-section').style.display='block';}
+        renderSaas();
+    };
+    window.renderSaas=()=>{if(saasTab==='biz')renderSaasBiz();else renderSaasUsers();};
+    
+    window.renderSaasBiz=()=>{
+        let q=el('search-saas-biz').value.toLowerCase(), h='', c=0;
+        if(globalDB.businesses){
+            for(let k in globalDB.businesses){
+                let b=globalDB.businesses[k];
+                if(q && !b.name.toLowerCase().includes(q) && !(b.taxId||'').includes(q)) continue;
+                c++;
+                h+=`<div class="log-item" style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="flex:1;min-width:0;margin-right:5px;"><b>${escapeHTML(b.name)}</b><span class="time">${escapeHTML(b.taxId)}</span></div>
+                    <div style="display:flex;gap:4px;">
+                        <button class="btn btn-outline" style="padding:4px;width:auto;margin:0" onclick="impersonateBusiness('${k}')">Yönet</button>
+                        <button class="btn btn-outline" style="padding:4px;width:auto;margin:0;border-color:var(--saas-admin);color:var(--saas-admin);" onclick="showBizUsers('${k}')"><i class="fas fa-users"></i></button>
+                        <button class="btn btn-outline text-warning" style="padding:4px;width:auto;margin:0;border-color:var(--warning);" onclick="openBizEdit('${k}')"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-outline text-danger" style="padding:4px;width:auto;margin:0;border-color:var(--danger);" onclick="deleteBusiness('${k}')"><i class="fas fa-trash"></i></button>
+                    </div></div>`;
+            }
+        }
+        setTxt('saas-total-business',c); el('saas-business-list').innerHTML=h||'Yok';
+    };
+
+    window.openBizEdit=bId=>{
+        let b = globalDB.businesses[bId]; if(!b) return;
+        el('edit-biz-id').value = bId; el('edit-biz-name').value = b.name; el('edit-biz-tax').value = b.taxId || '';
+        openModal('modal-saas-biz-edit');
+    };
+    window.saveBizEdit=()=>{
+        let bId = el('edit-biz-id').value, n = el('edit-biz-name').value.trim(), t = el('edit-biz-tax').value.trim();
+        if(!n) return showToast("İşletme adı boş olamaz!");
+        database.ref('cirox_data/businesses/' + bId).update({ name: n, taxId: t }).then(() => { closeModal('modal-saas-biz-edit'); showToast("Güncellendi!"); renderSaasBiz(); });
+    };
+
+    window.openStaffDocs=(userId, userName)=>{
+        el('current-doc-user-id').value = userId; setTxt('staff-doc-name', userName + " - Özlük Dosyası");
+        el('doc-title').value = ''; el('doc-file').value = ''; renderStaffDocsList(userId); openModal('modal-staff-docs');
+    };
+    window.renderStaffDocsList=(userId)=>{
+        let u = globalDB.users[userId]; let docs = u.documents || {}; let h = '';
+        if(Object.keys(docs).length === 0) h = '<div style="text-align:center; font-size:10px; color:gray; padding:10px;">Henüz evrak yüklenmemiş.</div>';
+        else {
+            for(let docId in docs) {
+                let d = docs[docId]; let isPdf = d.file.startsWith('data:application/pdf'); let icon = isPdf ? 'fa-file-pdf text-danger' : 'fa-file-image text-saas';
+                h += `<div class="log-item" style="display:flex; justify-content:space-between; align-items:center;"><div><i class="fas ${icon}"></i> <b>${escapeHTML(d.title)}</b></div><div class="flex-gap"><button class="btn btn-outline" style="padding:4px; margin:0;" onclick="viewDocument('${d.file}')"><i class="fas fa-eye"></i></button><button class="btn btn-outline text-danger" style="padding:4px; margin:0; border-color:var(--danger);" onclick="deleteStaffDoc('${userId}', '${docId}')"><i class="fas fa-trash"></i></button></div></div>`;
+            }
+        }
+        el('staff-docs-list').innerHTML = h;
+    };
+    window.uploadStaffDoc=()=>{
+        let userId = el('current-doc-user-id').value, title = el('doc-title').value.trim(), fileInput = el('doc-file');
+        if(!title || !fileInput.files[0]) return showToast("Evrak adı ve dosya seçimi zorunlu!");
+        el('loader').style.display = 'flex';
+        processFile(fileInput.files[0], base64 => {
+            if(base64) {
+                let docId = 'doc_' + Date.now();
+                database.ref(`cirox_data/users/${userId}/documents/${docId}`).set({ title: title, file: base64, date: Date.now() }).then(() => { el('loader').style.display = 'none'; el('doc-title').value = ''; fileInput.value = ''; showToast("Evrak Yüklendi!"); renderStaffDocsList(userId); });
+            } else el('loader').style.display = 'none';
+        });
+    };
+    window.deleteStaffDoc=(userId, docId)=>{
+        showConfirm("Evrak kalıcı olarak silinecek, emin misiniz?", () => { database.ref(`cirox_data/users/${userId}/documents/${docId}`).remove().then(() => { showToast("Evrak silindi."); renderStaffDocsList(userId); }); });
+    };
+
+    window.renderSaasUsers=()=>{
+        let q=el('search-saas-users').value.toLowerCase(), h='';
+        if(globalDB.users){
+            for(let k in globalDB.users){
+                let u=globalDB.users[k]; let mail = k.replace(/_/g,'.');
+                if(q && !u.name.toLowerCase().includes(q) && !mail.includes(q)) continue;
+                h+=`<div class="log-item" style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="flex:1;min-width:0;margin-right:5px;"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">${escapeHTML(u.name)}</b><span class="time">${mail} [${u.role}]</span></div>
+                    <div style="display:flex;gap:4px;"><button class="btn btn-outline" style="padding:4px;width:auto;margin:0" onclick="openSaasUserEdit('${k}')"><i class="fas fa-edit"></i></button><button class="btn btn-outline text-danger" style="padding:4px;width:auto;margin:0;border-color:var(--danger);" onclick="deleteStaff('${k}')"><i class="fas fa-trash"></i></button></div></div>`;
+            }
+        }
+        el('saas-users-list').innerHTML=h||'Yok';
+    };
+
+    window.openSaasUserEdit=k=>{
+        let u=globalDB.users[k]; el('saas-edit-user-email').value=k; el('saas-edit-user-name').value=u.name; el('saas-edit-user-role').value=u.role;
+        let p = u.permissions||{past:false,ciro:false,stock:false,expense:false,logs:false};
+        el('saas-perm-past').checked=p.past; el('saas-perm-ciro').checked=p.ciro; el('saas-perm-stock').checked=p.stock; el('saas-perm-expense').checked=p.expense; el('saas-perm-logs').checked=p.logs;
+        let h=''; 
+        if(globalDB.businesses){for(let bk in globalDB.businesses){let b=globalDB.businesses[bk]; h+=`<label style="display:flex;align-items:center;gap:4px;margin-bottom:4px;"><input type="checkbox" class="saas-stf-br" value="${bk}" ${u.branches&&u.branches[bk]?'checked':''}> ${escapeHTML(b.name)}</label>`;}}
+        el('saas-edit-branches').innerHTML=h; openModal('modal-saas-user-edit');
+    };
+
+    window.saveSaasUserEdit=()=>{
+        let k=el('saas-edit-user-email').value, n=el('saas-edit-user-name').value, r=el('saas-edit-user-role').value;
+        if(!n)return showAlert("Ad zorunlu!");
+        let br={}; document.querySelectorAll('.saas-stf-br').forEach(c=>{if(c.checked)br[c.value]=true;});
+        let p = {past:el('saas-perm-past').checked, ciro:el('saas-perm-ciro').checked, stock:el('saas-perm-stock').checked, expense:el('saas-perm-expense').checked, logs:el('saas-perm-logs').checked};
+        if(Object.keys(br).length>0) database.ref('cirox_data/users/'+k+'/bId').set(Object.keys(br)[0]);
+        database.ref('cirox_data/users/'+k).update({name:n, role:r, branches:br, permissions:p}).then(()=>{closeModal('modal-saas-user-edit'); showToast("Güncellendi"); renderSaasUsers();});
+    };
+
+    window.showBizUsers=bk=>{
+        let h='';
+        for(let k in globalDB.users){let u=globalDB.users[k]; if(u.branches && u.branches[bk]){ h+=`<div class="log-item"><b>${escapeHTML(u.name)}</b> <span class="time">${k.replace(/_/g,'.')} [${u.role}]</span></div>`; }}
+        el('saas-biz-users-list').innerHTML=h||'<p style="font-size:11px;">Kullanıcı bulunamadı.</p>'; openModal('modal-saas-biz-users');
+    };
+
+    window.deleteBusiness=bId=>{
+        showConfirm("Bu işletmeyi ve içindeki TÜM verileri kalıcı olarak silmek istediğinizden emin misiniz?", () => {
+            el('loader').style.display='flex';
+            database.ref('cirox_data/businesses/'+bId).remove();
+            database.ref('cirox_data/businessData/'+bId).remove();
+            database.ref('cirox_data/users').once('value', snap => {
+                let users = snap.val() || {};
+                for(let key in users) { if(users[key].branches && users[key].branches[bId]) database.ref(`cirox_data/users/${key}/branches/${bId}`).remove(); }
+                el('loader').style.display='none'; showToast("İşletme kalıcı olarak silindi!"); renderSaasBiz();
+            });
+        });
+    };
+
+    window.impersonateBusiness=bId=>{
+        currentBusinessId=bId;
+        currentBusinessName=globalDB.businesses[bId].name;
+        isAdminImpersonating=true;
+        localStorage.setItem('cirox_imp_biz',bId);
+        window.applyRBAC('owner');
+        // Admin olarak giriş yapıyoruz, tüm yetkiler açık olmalı
+        userPerms={past:true,ciro:true,stock:true,expense:true,logs:true};
+        window.applyPermissions(userPerms);
+        setTxt('dash-biz-name',currentBusinessName);
+        setTxt('dash-role-badge','Süper Admin (İzliyor)');
+        el('impersonation-banner').style.display='flex';
+        setTxt('imp-biz-name',currentBusinessName);
+        window.navigate('view-dashboard');
+        window.startListeners();
+    };
+    window.exitImpersonation=()=>{isAdminImpersonating=false;currentBusinessId=null;currentBusinessName=null;localStorage.removeItem('cirox_imp_biz');el('impersonation-banner').style.display='none';window.applyRBAC(userRole);window.navigate('view-superadmin');};
+
+    window.createBusiness=async()=>{
+        let n=el('saas-b-name').value,t=el('saas-b-tax').value,e=el('saas-b-email').value,p=el('saas-b-pass').value;
+        if(!n||!e||!p)return showAlert("Eksik alan!");
+        el('loader').style.display='flex'; 
+        let se=safeEmail(e);let id="biz"+Date.now();let userExists = !!globalDB.users[se];
+        await window.updateDBNode('businesses/'+id,{name:n,taxId:t,subEnd:''});
+        await window.updateDBNode('businessData/'+id,{dailyRecords:{},expenses:{},expenseCategories:["SABİT"],stockRecords:{},stockCategories:["ÜRÜNLER"]});
+        if(userExists) {
+            let u = globalDB.users[se]; let br = u.branches || {[u.bId]: true}; br[id] = true;
+            await database.ref('cirox_data/users/'+se+'/branches').set(br);
+        } else {
+            let h=await hashPassword(p); await window.updateDBNode('users/'+se,{pass:h,role:"owner",bId:id,name:"Patron",canViewLogs:true,branches:{[id]:true}});
+        }
+        el('loader').style.display='none'; showToast("İşletme Kuruldu");
+        el('saas-b-name').value=''; el('saas-b-tax').value=''; el('saas-b-email').value=''; el('saas-b-pass').value=''; renderSaasBiz();
+    };
+
+    window.clearStaffForm=()=>{
+        currentEditUserId=null;el('staff-name').value='';el('staff-email').value='';el('staff-pass').value='';el('staff-role').value='user';el('staff-email').disabled=false;
+        ['perm-past','perm-ciro','perm-stock','perm-expense','perm-logs'].forEach(id=>el(id).checked=false);
+        el('btn-staff-save').innerText='Kaydet';
+        if(userRole==='owner' || userRole==='superadmin'){
+            let h='';Object.keys(userBranchesObj).forEach(k=>{let b=globalDB.businesses[k];if(b)h+=`<label style="display:flex;align-items:center;gap:4px;margin-bottom:4px;"><input type="checkbox" class="stf-br-cb" value="${k}" checked> ${escapeHTML(b.name)}</label>`;});
+            el('staff-branches-container').innerHTML=h;
+        }
+    };
+    
+    window.loadStaffList=()=>{
+        if(!currentBusinessId)return;
+        let q = el('search-staff')?el('search-staff').value.toLowerCase():''; let h='';
+        for(let k in globalDB.users){
+            let u=globalDB.users[k];
+            if(u.branches&&Object.keys(userBranchesObj).some(b => u.branches[b])){
+                if(q && !u.name.toLowerCase().includes(q) && !k.includes(q)) continue;
+                h+=`<div class="log-item" style="display:flex;flex-direction:column; gap:6px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div><b>${escapeHTML(u.name)}</b> [${u.role}]</div>
+                            <div class="flex-gap">
+                                <button class="btn btn-outline admin-only" style="padding:4px;margin:0" title="Evraklar" onclick="openStaffDocs('${k}', '${escapeHTML(u.name)}')"><i class="fas fa-folder-open"></i></button>
+                                <button class="btn btn-outline admin-only" style="padding:4px;margin:0" onclick="editStaff('${k}')"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-outline admin-only text-danger" style="padding:4px;margin:0;border-color:var(--danger);" onclick="deleteStaff('${k}')"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+        }
+        el('staff-list-container').innerHTML=h||'Yok';
+    };
+    
+    window.editStaff=k=>{
+        let u=globalDB.users[k];currentEditUserId=k;el('staff-name').value=u.name;el('staff-email').value=k.replace(/_/g,'.');el('staff-email').disabled=true;el('staff-role').value=u.role;
+        let p = u.permissions || {past:false, ciro:false, stock:false, expense:false, logs:false};
+        el('perm-past').checked=p.past; el('perm-ciro').checked=p.ciro; el('perm-stock').checked=p.stock; el('perm-expense').checked=p.expense; el('perm-logs').checked=p.logs;
+        el('btn-staff-save').innerText='Güncelle';
+        if(userRole==='owner' || userRole==='superadmin'){let h='';Object.keys(userBranchesObj).forEach(bk=>{let b=globalDB.businesses[bk];if(b)h+=`<label style="display:flex;align-items:center;gap:4px;margin-bottom:4px;"><input type="checkbox" class="stf-br-cb" value="${bk}" ${u.branches&&u.branches[bk]?'checked':''}> ${escapeHTML(b.name)}</label>`;});el('staff-branches-container').innerHTML=h;}
+    };
+    
+    window.saveStaff=async()=>{
+        let n=el('staff-name').value,e=el('staff-email').value,p=el('staff-pass').value,r=el('staff-role').value;
+        if(!n||!e)return showAlert("Eksik!");let se=safeEmail(e);if(!currentEditUserId&&globalDB.users[se])return showAlert("Kayıtlı!");
+        let br={};document.querySelectorAll('.stf-br-cb').forEach(c=>{if(c.checked)br[c.value]=true;});if(Object.keys(br).length===0)br={[currentBusinessId]:true};
+        let perms = { past: el('perm-past').checked, ciro: el('perm-ciro').checked, stock: el('perm-stock').checked, expense: el('perm-expense').checked, logs: el('perm-logs').checked };
+        let obj={role:r,name:n,branches:br,bId:Object.keys(br)[0], permissions: perms};
+        if(p)obj.pass=await hashPassword(p);else if(currentEditUserId)obj.pass=globalDB.users[se].pass;else return showAlert("Şifre gir!");
+        database.ref('cirox_data/users/'+se).update(obj).then(()=>{showToast(currentEditUserId?"Güncellendi":"Eklendi");window.clearStaffForm();});
+    };
+    window.deleteStaff=k=>showConfirm("Silinsin mi?",()=>database.ref('cirox_data/users/'+k).remove().then(()=>{showToast("Silindi!"); if(viewStack[viewStack.length-1]==='view-superadmin') renderSaasUsers(); else loadStaffList();}));
+
+    window.getDailyNet=r=>{if(!r)return 0;return incomeFields.reduce((s,f)=>s+(r[f]||0),0)-expenseFields.reduce((s,f)=>s+(r[f]||0),0);};
+    window.setTrend=(p,b)=>{currentTrendPeriod=p;document.querySelectorAll('.trend-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');window.updateDashboardStats();};
+    
+    window.updateDashboardStats=()=>{
+        if(!currentBusinessId||!globalDB.businessData[currentBusinessId]||userRole==='cashier')return;let y=new Date().getFullYear(),m=new Date().getMonth()+1,dim=new Date(y,m,0).getDate(),dExp=0,net=0,totExp=0,bd=globalDB.businessData[currentBusinessId].dailyRecords||{};
+        for(let i=1;i<=dim;i++){let r=bd[`${y}-${m}-${i}`];if(r){let ex=(r.ngider||0)+(r.pgider||0);dExp+=ex;net+=window.getDailyNet(r);totExp+=ex;}}
+        let sGider=globalDB.businessData[currentBusinessId].expenses&&globalDB.businessData[currentBusinessId].expenses[`${y}-${m}`]?Object.values(globalDB.businessData[currentBusinessId].expenses[`${y}-${m}`]).reduce((a,b)=>a+(b.val||0),0):0;totExp+=sGider;dExp+=sGider;setTxt('dash-total-exp',dExp.toLocaleString()+' ₺');
+        let lm=[],dm=[];if(currentTrendPeriod==='1m'){for(let i=1;i<=new Date().getDate();i++){lm.push(i);dm.push(window.getDailyNet(bd[`${y}-${m}-${i}`]));}}else{for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);lm.push(d.getDate());dm.push(window.getDailyNet(bd[`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`]));}}
+        let col=document.body.classList.contains('dark-mode')?'#34D399':'#10B981';if(miniChartInstance)miniChartInstance.destroy();if(el('miniTrendChart'))miniChartInstance=new Chart(el('miniTrendChart').getContext('2d'),{type:'line',data:{labels:lm,datasets:[{data:dm,borderColor:col,borderWidth:2,tension:0.4,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}});
+        let pCol=document.body.classList.contains('dark-mode')?'#F8FAFC':'#0F172A';if(pieChartInstance)pieChartInstance.destroy();if(el('pieChart'))pieChartInstance=new Chart(el('pieChart').getContext('2d'),{type:'doughnut',data:{labels:['Gelir','Gider'],datasets:[{data:net===0&&totExp===0?[1]:[net,totExp],backgroundColor:net===0&&totExp===0?['#E2E8F0']:['#10B981','#EF4444'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:pCol,font:{size:10}}}}}});
+    };
+
+    window.openSettings=()=>{setTxt('set-name',currentUser.name);setTxt('set-email',currentUser.email);setTxt('set-role',userRole);window.navigate('view-settings');};
+    window.changePassword=async()=>{let np=el('set-new-pass').value;if(!np)return showAlert("Şifre gir!");let h=await hashPassword(np);window.updateDBNode('users/'+safeEmail(currentUser.email)+'/pass',h);localStorage.setItem('cirox_pass',h);showToast("Güncellendi");};
+    window.openModal=id=>{
+        if(id==='modal-expense')window.updateExpCategoryDropdown();
+        if(id==='modal-stock')window.updateCategoryDropdown();
+        if(id==='modal-receivable'){window.setRecType('nakit');}
+        if(id==='modal-reminder'&&"Notification" in window&&Notification.permission!=="granted")Notification.requestPermission();
+        el(id).style.display='flex';activeModals.push(id);history.pushState({modal:id},'','');
+    };;
+    window.closeModal=id=>{el(id).style.display='none';activeModals=activeModals.filter(m=>m!==id);};
+    window.formatMoney=a=>new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(a)+" "+(currentCurrency==='USD'?'$':currentCurrency==='EUR'?'€':'₺');
+
+    window.openFilterModal=()=>{
+        let d=new Date();let ys=d.getFullYear();let ms=String(d.getMonth()+1).padStart(2,'0');let ds=String(d.getDate()).padStart(2,'0');
+        el('filter-end').value=`${ys}-${ms}-${ds}`;el('filter-start').value=`${ys}-${ms}-01`;el('filter-type').value='net';setTxt('filter-total-display','0.00 ₺');
+        if(filterChartInstance)filterChartInstance.destroy();window.openModal('modal-filter-chart');
+    };
+
+    window.generateFilterChart=()=>{
+        if(!currentBusinessId)return;let sD=el('filter-start').value,eD=el('filter-end').value,t=el('filter-type').value;
+        if(!sD||!eD)return showAlert("Tarih seçin.");let st=new Date(sD),en=new Date(eD);if(st>en)return showAlert("Hatalı aralık.");
+        let lb=[],dt=[],tot=0,r=globalDB.businessData[currentBusinessId].dailyRecords||{},c=new Date(st);
+        while(c<=en){
+            let dk=`${c.getFullYear()}-${c.getMonth()+1}-${c.getDate()}`,rec=r[dk]||{},v=0;
+            if(t==='net')v=window.getDailyNet(rec);else v=window.parseNum(rec[t]);
+            lb.push(`${c.getDate()}/${c.getMonth()+1}`);dt.push(v);tot+=v;c.setDate(c.getDate()+1);
+        }
+        setTxt('filter-total-display',tot.toLocaleString()+' ₺');
+        let ctx=el('filterCanvas').getContext('2d'),col=document.body.classList.contains('dark-mode')?'#34D399':'#10B981',bg=document.body.classList.contains('dark-mode')?'rgba(52,211,153,0.1)':'rgba(16,185,129,0.1)';
+        if(filterChartInstance)filterChartInstance.destroy();
+        filterChartInstance=new Chart(ctx,{type:'line',data:{labels:lb,datasets:[{data:dt,borderColor:col,backgroundColor:bg,borderWidth:2,fill:true,tension:0.2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+    };
+
+    window.buildReminderCalendar=()=>{
+        if(!currentBusinessId||!globalDB.businessData[currentBusinessId])return;let y=parseInt(el('rem-sel-year').value),m=parseInt(el('rem-sel-month').value),dim=new Date(y,m,0).getDate(),fd=new Date(y,m-1,1).getDay(),ed=fd===0?6:fd-1,rems=globalDB.businessData[currentBusinessId].reminders||{},h=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:10px;font-weight:800;color:var(--text-sub);margin-bottom:6px;"><div>PT</div><div>SA</div><div>ÇA</div><div>PE</div><div>CU</div><div>CT</div><div>PZ</div></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">`;
+        for(let i=0;i<ed;i++)h+=`<div></div>`;
+        for(let i=1;i<=dim;i++){let dK=`${y}-${m.toString().padStart(2,'0')}-${i.toString().padStart(2,'0')}`,hr=Object.values(rems).some(r=>r.datetime.startsWith(dK)),bg=hr?'var(--accent)':'var(--bg-app)',co=hr?'#fff':'var(--text-main)',bo=hr?'none':'1px solid var(--border)';h+=`<div onclick="loadReminders(${y},${m},${i})" style="background:${bg};color:${co};border:${bo};cursor:pointer;border-radius:6px;padding:8px 0;text-align:center;font-size:12px;font-weight:700;">${i}</div>`;}
+        h+=`</div>`;el('rem-calendar-grid').innerHTML=h;window.loadReminders(y,m);
+    };
+    
+    window.loadReminders=(y,m,d=null)=>{
+        if(!currentBusinessId)return;if(!y){y=el('rem-sel-year').value;m=el('rem-sel-month').value;}
+        setTxt('reminders-title',d?`${d} ${monthNames[m-1]}`:`Tüm Ay`);
+        let rems=globalDB.businessData[currentBusinessId].reminders||{},fStr=d?`${y}-${m.toString().padStart(2,'0')}-${d.toString().padStart(2,'0')}`:`${y}-${m.toString().padStart(2,'0')}`,it=Object.values(rems).filter(r=>r.datetime.startsWith(fStr)).sort((a,b)=>new Date(a.datetime)-new Date(b.datetime));
+        if(it.length===0){el('reminders-container').innerHTML='<div style="text-align:center;font-size:11px;color:gray;">Kayıt yok.</div>';return;}
+        let h='',now=new Date();it.forEach(r=>{let isP=new Date(r.datetime)<=now,ic=r.isNotified?'fa-check-circle" style="color:var(--accent)':'fa-clock" style="color:var(--warning)';h+=`<div class="data-card" style="${isP?'opacity:0.7':''}"><div style="display:flex;justify-content:space-between;"><div><b><i class="fas ${ic}"></i> ${new Date(r.datetime).toLocaleString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</b><p>${escapeHTML(r.note)}</p></div><button class="delete-btn-sm admin-only" onclick="deleteReminder(${r.id})"><i class="fas fa-trash"></i></button></div></div>`;});el('reminders-container').innerHTML=h;
+    };
+    window.addReminder=()=>{let d=el('rem-datetime').value,n=el('rem-note').value;if(!d||!n)return showAlert("Doldur!");let id=Date.now();database.ref(`cirox_data/businessData/${currentBusinessId}/reminders/${id}`).set({id,datetime:d,note:n,isNotified:false}).then(()=>{closeModal('modal-reminder');buildReminderCalendar();showToast("Eklendi");logAction("Hatırlatıcı eklendi."); requestNotifPerm();});};
+    window.deleteReminder=id=>showConfirm("Sil?",()=>database.ref(`cirox_data/businessData/${currentBusinessId}/reminders/${id}`).remove().then(()=>buildReminderCalendar()));
+
+    let currentRecFilter = 'all';
+    window.setRecType=t=>{
+        el('rec-type').value=t;
+        ['nakit','kart','cek'].forEach(x=>{
+            let btn=el('rec-type-'+x);
+            if(btn) btn.className = x===t ? 'btn btn-primary' : 'btn btn-outline';
+        });
+    };
+    window.filterReceivables=f=>{
+        currentRecFilter=f;
+        ['all','nakit','kart','cek'].forEach(x=>{
+            let btn=el('rfil-'+x);
+            if(btn) btn.className = x===f ? 'btn btn-primary' : 'btn btn-outline';
+        });
+        window.loadReceivables();
+    };
+    window.loadReceivables=()=>{
+        if(!currentBusinessId)return;
+        let recs=globalDB.businessData[currentBusinessId].receivables||{};
+        let all=Object.values(recs).sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));
+        if(all.length===0){
+            el('receivables-container').innerHTML='<div style="text-align:center;font-size:11px;color:gray;padding:20px;">Kayıt yok.</div>';
+            setTxt('total-receivables','0.00 ₺');
+            setTxt('total-nakit','0 ₺'); setTxt('total-kart','0 ₺'); setTxt('total-cek','0 ₺');
+            return;
+        }
+        // Her tip için bekleyen toplam
+        let totNakit=0, totKart=0, totCek=0, totGenel=0;
+        all.forEach(r=>{
+            if(r.isPaid) return;
+            if(r.type==='nakit') totNakit+=r.amount;
+            else if(r.type==='kart') totKart+=r.amount;
+            else if(r.type==='cek') totCek+=r.amount;
+            totGenel+=r.amount;
+        });
+        setTxt('total-nakit', totNakit.toLocaleString('tr-TR')+' ₺');
+        setTxt('total-kart', totKart.toLocaleString('tr-TR')+' ₺');
+        setTxt('total-cek', totCek.toLocaleString('tr-TR')+' ₺');
+        setTxt('total-receivables', totGenel.toLocaleString('tr-TR')+' ₺');
+
+        let filtered = currentRecFilter==='all' ? all : all.filter(r=>r.type===currentRecFilter);
+        let h='';
+        if(filtered.length===0){
+            el('receivables-container').innerHTML='<div style="text-align:center;font-size:11px;color:gray;padding:20px;">Bu tipte kayıt yok.</div>';
+            return;
+        }
+        filtered.forEach(r=>{
+            let ic=r.type==='cek'?'fa-money-check-alt':(r.type==='kart'?'fa-credit-card':'fa-coins');
+            let typeLabel=r.type==='cek'?'ÇEK':(r.type==='kart'?'KREDİ KARTI':'NAKİT');
+            let typeColor=r.type==='cek'?'var(--warning)':(r.type==='kart'?'var(--saas-admin)':'var(--accent)');
+            let col=r.isPaid?'var(--accent)':'var(--warning)';
+            let st=r.isPaid?'ÖDENDİ':'BEKLİYOR';
+            let now=new Date(), due=new Date(r.dueDate);
+            let isOverdue=!r.isPaid && due<now;
+            let borderCol=r.isPaid?'var(--accent)':(isOverdue?'var(--danger)':'var(--warning)');
+            h+=`<div class="data-card" style="border-left:4px solid ${borderCol};${r.isPaid?'opacity:0.55;':''}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div style="flex:1;min-width:0;">
+                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                            <span style="font-size:9px;font-weight:800;background:${typeColor};color:#fff;padding:2px 6px;border-radius:4px;"><i class="fas ${ic}"></i> ${typeLabel}</span>
+                            <span style="font-size:9px;font-weight:700;background:${r.isPaid?'var(--accent)':'var(--warning)'};color:#fff;padding:2px 6px;border-radius:4px;">${st}</span>
+                            ${isOverdue?'<span style="font-size:9px;font-weight:800;background:var(--danger);color:#fff;padding:2px 6px;border-radius:4px;">GECİKMİŞ</span>':''}
+                        </div>
+                        <b style="font-size:13px;">${escapeHTML(r.payer)}</b>
+                        ${r.note?`<p style="font-size:10px;color:var(--text-sub);margin-top:2px;">${escapeHTML(r.note)}</p>`:''}
+                        <p style="font-size:11px;color:var(--text-sub);margin-top:3px;"><i class="fas fa-calendar-alt"></i> Vade: ${due.toLocaleDateString('tr-TR')}</p>
+                        <b style="font-size:16px;color:${borderCol};display:block;margin-top:4px;">${r.amount.toLocaleString('tr-TR')} ₺</b>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:6px;margin-left:8px;">
+                        <button class="btn-icon admin-only" style="color:${r.isPaid?'var(--text-sub)':'var(--accent)'};" title="${r.isPaid?'Geri Al':'Ödendi İşaretle'}" onclick="toggleReceivable(${r.id},${!r.isPaid})"><i class="fas ${r.isPaid?'fa-times-circle':'fa-check-circle'}" style="font-size:20px;"></i></button>
+                        <button class="btn-icon admin-only text-danger" onclick="deleteReceivable(${r.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>`;
+        });
+        el('receivables-container').innerHTML=h;
+    };
+    window.saveReceivable=()=>{
+        let t=el('rec-type').value, p=el('rec-payer').value.trim(), a=parseNum(el('rec-amount').value), d=el('rec-date').value, n=(el('rec-note').value||'').trim();
+        if(!p||!a||!d)return showAlert("Borçlu, tutar ve vade tarihi zorunludur!");
+        let id=Date.now();
+        database.ref(`cirox_data/businessData/${currentBusinessId}/receivables/${id}`).set({id,type:t,payer:p,amount:a,dueDate:d,note:n,isPaid:false,isNotified:false}).then(()=>{
+            closeModal('modal-receivable');
+            el('rec-payer').value=''; el('rec-amount').value=''; el('rec-date').value=''; if(el('rec-note'))el('rec-note').value='';
+            window.setRecType('nakit');
+            loadReceivables(); logAction("Alacak eklendi: "+p+" ("+t+")"); requestNotifPerm();
+        });
+    };
+    window.toggleReceivable=(id,st)=>database.ref(`cirox_data/businessData/${currentBusinessId}/receivables/${id}/isPaid`).set(st).then(()=>loadReceivables());
+    window.deleteReceivable=id=>showConfirm("Bu alacak kaydı silinsin mi?",()=>database.ref(`cirox_data/businessData/${currentBusinessId}/receivables/${id}`).remove().then(()=>loadReceivables()));
+
+    window.loadLogs=()=>{
+        if(!currentBusinessId)return; let lgs=globalDB.businessData[currentBusinessId].logs||{},it=Object.values(lgs).sort((a,b)=>b.time-a.time),h='';
+        if(it.length===0){el('logs-container').innerHTML='<div style="text-align:center;font-size:11px;color:gray;">Kayıt yok.</div>';return;}
+        it.forEach(l=>{h+=`<div class="log-item" style="border-radius:0; border:none; border-bottom:1px solid var(--border);"><b>${escapeHTML(l.user)}</b>: ${escapeHTML(l.act)} <span class="time">${new Date(l.time).toLocaleString('tr-TR')}</span></div>`;});
+        el('logs-container').innerHTML=h;
+    };
+
+    window.openScanner=(id,isS)=>{
+        if(typeof Html5QrcodeScanner==='undefined') return showAlert("Tarayıcı yüklenemedi.");
+        openModal('modal-scanner');
+        setTimeout(() => {
+            html5QrcodeScanner = new Html5QrcodeScanner("qr-reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+            html5QrcodeScanner.render((decodedText) => {
+                el(id).value = decodedText;
+                window.closeScanner(); showToast("Okundu");
+                if(isS) window.filterStocks();
+            }, (err) => {});
+        }, 300);
+    };
+    window.closeScanner=()=>{
+        if(html5QrcodeScanner) { try { html5QrcodeScanner.clear(); } catch(e) {} html5QrcodeScanner = null; }
+        closeModal('modal-scanner');
+    };
+
+    window.triggerReceiptUpload=id=>{currentUploadExpId=id;el('existing-exp-file').click();};
+    window.handleExistingReceiptUpload=e=>{let f=e.target.files[0];if(!f||!currentUploadExpId)return;el('loader').style.display='flex';window.processFile(f,b=>{if(b){let p=`cirox_data/businessData/${currentBusinessId}/expenses/${el('exp-sel-year').value}-${el('exp-sel-month').value}`;database.ref(p).once('value',s=>{let d=s.val();for(let k in d)if(d[k].id===currentUploadExpId){database.ref(p+'/'+k+'/receipt').set(b).then(()=>{el('loader').style.display='none';currentUploadExpId=null;window.loadExpenseMonth();showToast("Eklendi!");});break;}});}else el('loader').style.display='none';});};
+    
+    window.viewDocument=(b)=>{
+        currentBase64PDF = b;
+        if(b.startsWith('data:application/pdf')){el('receipt-img').style.display='none';el('receipt-pdf-placeholder').style.display='block';}
+        else{el('receipt-pdf-placeholder').style.display='none';el('receipt-img').style.display='block';el('receipt-img').src=b;} openModal('modal-receipt');
+    };
+    
+    window.viewReceipt=(b,id)=>{ currentViewingDoc=id; window.viewDocument(b); };
+    
+    window.deleteCurrentReceipt=()=>showConfirm("Fiş silinsin mi?",()=>{
+        if(!currentViewingDoc) return;
+        let p=`cirox_data/businessData/${currentBusinessId}/expenses/${el('exp-sel-year').value}-${el('exp-sel-month').value}`;
+        database.ref(p).once('value',s=>{let d=s.val();for(let k in d){if(d[k].id===currentViewingDoc){database.ref(p+'/'+k+'/receipt').remove().then(()=>{closeModal('modal-receipt');loadExpenseMonth();showToast("Silindi"); currentViewingDoc = null;});break;}}});
+    });
+
+    window.exportPDF=()=>{
+        if(!currentBusinessId)return;
+        if(!window.jspdf||!window.jspdf.jsPDF){showAlert("PDF kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");return;}
+        const{jsPDF}=window.jspdf;
+        const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+        let bd=globalDB.businessData[currentBusinessId]||{},r=bd.dailyRecords||{};
+        let bizName=currentBusinessName||'Isletme';
+        // Turkce karakter donusumu (jsPDF Latin-1 kullanir)
+        const tr=s=>s.replace(/ı/g,'i').replace(/İ/g,'I').replace(/ğ/g,'g').replace(/Ğ/g,'G').replace(/ş/g,'s').replace(/Ş/g,'S').replace(/ü/g,'u').replace(/Ü/g,'U').replace(/ö/g,'o').replace(/Ö/g,'O').replace(/ç/g,'c').replace(/Ç/g,'C');
+        doc.setFontSize(16);doc.setFont('helvetica','bold');
+        doc.text(tr(bizName)+' - Ciro Raporu',14,15);
+        doc.setFontSize(9);doc.setFont('helvetica','normal');
+        doc.text('Olusturulma: '+new Date().toLocaleString('tr-TR'),14,21);
+        let rows=[];let toplamNet=0;
+        Object.keys(r).sort().forEach(k=>{
+            let rec=r[k];let net=window.getDailyNet(rec);toplamNet+=net;
+            rows.push([k,tr(''+(rec.pos||0)),tr(''+(rec.nakit||0)),tr(''+(rec.tym||0)),tr(''+(((rec.ngider||0)+(rec.pgider||0)))),tr(''+net)]);
+        });
+        if(rows.length===0){showAlert("Rapor verileri bos!");return;}
+        doc.autoTable({
+            head:[['Tarih','POS','Nakit','Sanal','Gider','Net Ciro']],
+            body:rows,
+            foot:[['','','','','TOPLAM',tr(toplamNet.toLocaleString())+' TL']],
+            startY:25,styles:{fontSize:8,cellPadding:2},
+            headStyles:{fillColor:[4,93,59],textColor:255,fontStyle:'bold'},
+            footStyles:{fillColor:[4,93,59],textColor:255,fontStyle:'bold'},
+            alternateRowStyles:{fillColor:[240,248,244]}
+        });
+        doc.save(tr(bizName)+'_Ciro_Raporu.pdf');
+        showToast("PDF indiriliyor...");
+    };
+    window.exportData=t=>{if(!currentBusinessId)return;let c="data:text/csv;charset=utf-8,\uFEFF";if(t==='ciro'){c+="Tarih,Net\n";let r=globalDB.businessData[currentBusinessId].dailyRecords||{};for(let k in r)c+=`${k},${window.getDailyNet(r[k])}\n`;}let l=document.createElement("a");l.href=encodeURI(c);l.download=`Rapor_${t}.csv`;l.click();};
+
+    window.buildCalendar=()=>{if(!currentBusinessId||!globalDB.businessData[currentBusinessId])return;let y=el('sel-year').value,m=el('sel-month').value,dim=new Date(y,m,0).getDate(),bd=globalDB.businessData[currentBusinessId].dailyRecords||{},h='';for(let i=1;i<=dim;i++){let hd=bd[`${y}-${m}-${i}`],hasD=false;if(hd){let tv=dailyFields.reduce((s,f)=>s+(hd[f]||0),hasD);if(tv>0)hasD=true;}h+=`<div class="data-card" style="padding:6px;text-align:center;cursor:pointer;margin-bottom:0;${hasD?'border-bottom:3px solid var(--accent);background:rgba(16,185,129,0.05);':''}" onclick="openDaily(${i},${m},${y})"><b style="font-size:14px;">${i}</b><span style="display:block;font-size:8px;color:var(--text-sub);margin-top:2px;">${monthNames[m-1].substring(0,3)}</span></div>`;}el('days-container').innerHTML=h;window.updateChart(y,m);};
+    window.updateChart=(y,m)=>{if(!currentBusinessId)return;let r=globalDB.businessData[currentBusinessId].dailyRecords||{},l=[],d=[];for(let i=1;i<=new Date(y,m,0).getDate();i++){if(r[`${y}-${m}-${i}`]){l.push(i);d.push(window.getDailyNet(r[`${y}-${m}-${i}`]));}}if(revChartInstance)revChartInstance.destroy();if(el('revenueChart'))revChartInstance=new Chart(el('revenueChart').getContext('2d'),{type:'line',data:{labels:l.length?l:['0'],datasets:[{data:d.length?d:[0],borderColor:'#10B981',fill:true,backgroundColor:'rgba(16,185,129,0.1)',tension:0.2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false}}}});};
+    
+    window.openTodayDaily=()=>{let d=new Date();openDaily(d.getDate(),d.getMonth()+1,d.getFullYear());};
+    window.openDaily=(d,m,y)=>{currentEditDate=`${y}-${m}-${d}`;setTxt('daily-title',`${d} ${monthNames[m-1]}`);let r=(globalDB.businessData[currentBusinessId].dailyRecords||{})[currentEditDate]||{};dailyFields.forEach(x=>{if(el(`val-${x}`))el(`val-${x}`).value=r[x]||'';});calcDailyTotal();navigate('view-daily');};
+    window.calcDailyTotal=()=>{let i=incomeFields.reduce((a,c)=>a+parseNum(el(`val-${c}`)?.value),0);dailyExp=expenseFields.reduce((a,c)=>a+parseNum(el(`val-${c}`)?.value),0);dailyNet=i-dailyExp;setTxt('daily-total-display',dailyNet.toLocaleString()+' ₺');};
+    window.clearDailyInputs=()=>showConfirm("Kasayı silmek istiyor musunuz?",()=>{database.ref(`cirox_data/businessData/${currentBusinessId}/dailyRecords/${currentEditDate}`).remove().then(()=>{showToast("Temizlendi");logAction("Kasa silindi.");goBack();});});
+    window.saveDaily=()=>{if(userRole==='user')return;let r={};dailyFields.forEach(x=>r[x]=parseNum(el(`val-${x}`).value));updateDBNode(`businessData/${currentBusinessId}/dailyRecords/${currentEditDate}`,r).then(()=>{showToast('Kaydedildi!');logAction("Kasa kaydedildi.");if(userRole==='cashier')navigate('view-dashboard');else goBack();});};
+
+    window.updateExpCategoryDropdown=()=>{let s=el('new-exp-cat');if(!s)return;s.innerHTML='';(globalDB.businessData[currentBusinessId].expenseCategories||[]).forEach(c=>s.innerHTML+=`<option value="${c}">${c}</option>`);s.innerHTML+='<option value="NEW_CAT">+ Yeni Kategori Ekle</option>';checkNewExpCategory(s.value);};
+    window.checkNewExpCategory=v=>{if(el('custom-exp-cat-row'))el('custom-exp-cat-row').style.display=v==="NEW_CAT"?'flex':'none';};
+    window.loadExpenseMonth=()=>{if(!currentBusinessId)return;let y=el('exp-sel-year').value,m=el('exp-sel-month').value,bd=globalDB.businessData[currentBusinessId],it=Object.values(bd.expenses&&bd.expenses[`${y}-${m}`]?bd.expenses[`${y}-${m}`]:[]),h='';(bd.expenseCategories||[]).forEach(c=>{let ci=it.filter(i=>i.cat===c);if(ci.length===0)return;h+=`<div class="data-card"><div class="card-header"><span>${c}</span></div>`;ci.forEach(i=>{let rb=i.receipt?`<button class="btn-icon text-saas" onclick="viewReceipt('${i.receipt}', ${i.id})"><i class="fas fa-file-image"></i></button>`:`<button class="btn-icon" onclick="triggerReceiptUpload(${i.id})"><i class="fas fa-camera"></i></button>`;h+=`<div class="form-row" style="margin-bottom:8px;border-bottom:1px dashed var(--border);"><label>${escapeHTML(i.name)}</label><div class="flex-gap"><input type="text" style="width:70px;text-align:right;" class="read-only-input" value="${i.val}" onfocusout="updateExpenseVal(${i.id},this.value)">${rb}<button class="delete-btn-sm admin-only" onclick="deleteExpense(${i.id})"><i class="fas fa-trash"></i></button></div></div>`;});h+='</div>';});el('expenses-container').innerHTML=h;calcExpenseTotalLocally();};
+    window.calcExpenseTotalLocally=()=>{let t=0;document.querySelectorAll('#expenses-container input[type="text"]').forEach(i=>t+=parseNum(i.value));setTxt('expense-total-display',t.toLocaleString()+' ₺');};
+    window.updateExpenseVal=(id,v)=>{let p=`cirox_data/businessData/${currentBusinessId}/expenses/${el('exp-sel-year').value}-${el('exp-sel-month').value}`;database.ref(p).once('value',s=>{let d=s.val();for(let k in d)if(d[k].id===id)database.ref(p+'/'+k+'/val').set(parseNum(v));});calcExpenseTotalLocally();};
+    window.addNewExpense=async()=>{let n=el('new-exp-name').value,v=parseNum(el('new-exp-val').value),c=el('new-exp-cat').value,bd=globalDB.businessData[currentBusinessId];if(!n)return showAlert("Boş olamaz");if(c==="NEW_CAT"){c=el('new-custom-exp-cat-name').value.toUpperCase();if(!bd.expenseCategories)bd.expenseCategories=[];if(!bd.expenseCategories.includes(c))bd.expenseCategories.push(c);await updateDBNode(`businessData/${currentBusinessId}/expenseCategories`,bd.expenseCategories);}el('loader').style.display='flex';window.processFile(el('new-exp-file').files[0],b=>{let id=Date.now(),p={id,cat:c,name:n.toUpperCase(),val:v};if(b)p.receipt=b;database.ref(`cirox_data/businessData/${currentBusinessId}/expenses/${el('exp-sel-year').value}-${el('exp-sel-month').value}`).push().set(p).then(()=>{el('loader').style.display='none';closeModal('modal-expense');loadExpenseMonth();logAction("Gider eklendi: "+n);});});};
+    window.deleteExpense=id=>showConfirm("Silinsin mi?",()=>{let p=`cirox_data/businessData/${currentBusinessId}/expenses/${el('exp-sel-year').value}-${el('exp-sel-month').value}`;database.ref(p).once('value',s=>{let d=s.val();for(let k in d)if(d[k].id===id)database.ref(p+'/'+k).remove().then(()=>{loadExpenseMonth();logAction("Gider silindi.");});});});
+
+    window.updateCategoryDropdown=()=>{let s=el('new-item-cat');if(!s)return;s.innerHTML='';(globalDB.businessData[currentBusinessId].stockCategories||[]).forEach(c=>s.innerHTML+=`<option value="${c}">${c}</option>`);s.innerHTML+='<option value="NEW_CAT">+ Yeni Kategori Ekle</option>';checkNewCategory(s.value);};
+    window.checkNewCategory=v=>{if(el('custom-cat-row'))el('custom-cat-row').style.display=v==="NEW_CAT"?'flex':'none';};
+    window.toggleStockCat=i=>{let c=el('cat-content-'+i);if(c.style.display==='block'){c.style.display='none';openStockCats[i]=false;}else{c.style.display='block';openStockCats[i]=true;}};
+    window.setCurrency=(c,b)=>{currentCurrency=c;document.querySelectorAll('.curr-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');loadStockMonth();};
+    window.switchStockTab=t=>{if(t==='all'){el('view-stock-all').style.display='block';el('view-stock-sold').style.display='none';el('btn-tab-all').className='btn btn-primary';el('btn-tab-sold').className='btn btn-outline';}else{el('view-stock-all').style.display='none';el('view-stock-sold').style.display='block';el('btn-tab-sold').className='btn btn-primary';el('btn-tab-all').className='btn btn-outline';renderSoldSummary();}};
+    window.loadStockMonth=()=>{
+        let y=el('stock-sel-year').value,m=el('stock-sel-month').value,bd=globalDB.businessData[currentBusinessId],k=`${y}-${m}`;
+        if(!bd.stockRecords)bd.stockRecords={};
+        if(!bd.stockRecords[k]){
+            let py=parseInt(y),pm=parseInt(m)-1;
+            if(pm===0){pm=12;py--;}
+            let prevRaw=bd.stockRecords[`${py}-${pm}`];
+            let o=prevRaw?Object.values(prevRaw):null;
+            if(o&&o.length>0){
+                // Obje olarak kaydet (array değil - Firebase için güvenli)
+                let newObj={};
+                o.map(i=>({id:Date.now()+'_'+Math.random().toString(36).substr(2,5),cat:i.cat,name:i.name,barcode:i.barcode||'',price:i.price,startQty:i.qty,orderQty:0,qty:i.qty,threshold:i.threshold||5})).forEach(i=>newObj[i.id]=i);
+                bd.stockRecords[k]=newObj;
+                updateDBNode(`businessData/${currentBusinessId}/stockRecords/${k}`,newObj);
+            }else{
+                // Önceki ay yoksa boş başlat ama Firebase'e YAZma, sadece local tut
+                bd.stockRecords[k]={};
+            }
+        }
+        renderStocks();
+    };
+    window.filterStocks=()=>{let q=el('stock-search').value.toLowerCase();document.querySelectorAll('.stock-item').forEach(i=>{if(i.dataset.name.includes(q)||i.dataset.barcode.includes(q)){i.style.display='block';i.dataset.visible='1';}else{i.style.display='none';i.dataset.visible='0';}});document.querySelectorAll('.stock-cat-card').forEach(c=>{let v=c.querySelectorAll('.stock-item[data-visible="1"]');c.style.display=v.length>0?'block':'none';if(q!==''&&v.length>0)c.querySelector('.stock-cat-content').style.display='block';});};
+    
+    window.openStockModal=()=>{
+        currentEditStockId=null; el('stock-modal-title').innerHTML='<i class="fas fa-box-open"></i> Yeni Ürün Ekle';
+        el('new-item-name').value=''; el('new-item-price').value=''; el('new-item-barcode').value=''; el('new-item-threshold').value='';
+        el('btn-stock-save').innerText='Kaydet'; openModal('modal-stock');
+    };
+    window.editStockItem=id=>{
+        let y=el('stock-sel-year').value,m=el('stock-sel-month').value,p=`cirox_data/businessData/${currentBusinessId}/stockRecords/${y}-${m}`;
+        database.ref(p).once('value',s=>{let d=s.val();for(let k in d){if(d[k].id===id){
+            let i=d[k]; currentEditStockId=id; el('stock-modal-title').innerHTML='<i class="fas fa-edit"></i> Ürünü Düzenle';
+            el('new-item-cat').value=i.cat; el('new-item-name').value=i.name; el('new-item-price').value=i.price; el('new-item-barcode').value=i.barcode||''; el('new-item-threshold').value=i.threshold||5;
+            el('btn-stock-save').innerText='Güncelle'; openModal('modal-stock'); break;
+        }}});
+    };
+    
+    window.renderStocks=()=>{let y=el('stock-sel-year').value,m=el('stock-sel-month').value,bd=globalDB.businessData[currentBusinessId],it=Object.values(bd.stockRecords&&bd.stockRecords[`${y}-${m}`]?bd.stockRecords[`${y}-${m}`]:[]),g=0,h='';(bd.stockCategories||[]).forEach((c,idx)=>{let ci=it.filter(i=>i.cat===c);if(ci.length===0)return;let ct=0,d=openStockCats[idx]?'block':'none';h+=`<div class="data-card stock-cat-card"><div class="stock-cat-header" onclick="toggleStockCat(${idx})"><h4>${c}</h4><span id="cat-total-${idx}">0</span></div><div class="stock-cat-content" id="cat-content-${idx}" style="display:${d};">`;ci.forEach(i=>{ct+=i.qty*i.price;let sat=(i.startQty||0)+(i.orderQty||0)-(i.qty||0);h+=`<div class="stock-item ${(i.qty<=(i.threshold||5))?'critical':''}" data-name="${i.name.toLowerCase()}" data-barcode="${(i.barcode||'').toLowerCase()}"><div style="display:flex;justify-content:space-between;"><div><b>${escapeHTML(i.name)}</b> <span style="font-size:9px">${i.barcode||''}</span></div><div class="flex-gap"><button class="delete-btn-sm admin-only" style="color:var(--primary)" onclick="editStockItem(${i.id})"><i class="fas fa-edit"></i></button><button class="delete-btn-sm admin-only" onclick="deleteStockItem(${i.id})"><i class="fas fa-trash"></i></button></div></div><div class="stock-calc-grid"><div class="stock-col"><label>Fiyat</label><input type="text" inputmode="decimal" class="read-only-input" value="${i.price}" onfocusout="updateStock(${i.id},'price',this.value)"></div><div class="stock-col"><label>Devir</label><input type="text" inputmode="decimal" class="read-only-input" value="${i.startQty||0}" onfocusout="updateStock(${i.id},'startQty',this.value)"></div><div class="stock-col"><label>Gelen</label><input type="text" inputmode="decimal" class="read-only-input" value="${i.orderQty||0}" onfocusout="updateStock(${i.id},'orderQty',this.value)"></div><div class="stock-col"><label>Kalan</label><input type="text" inputmode="decimal" class="read-only-input" value="${i.qty||0}" onfocusout="updateStock(${i.id},'qty',this.value)"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);"><span style="font-size:10px">Eşik: ${i.threshold||5}</span><div style="display:flex;gap:8px;align-items:center;"><div style="text-align:right;"><span style="font-size:9px;">DEĞER</span><b style="font-size:12px;display:block;">${formatMoney((i.qty*i.price)/exchangeRates[currentCurrency])}</b></div><div class="stock-satilan-kutu"><span style="font-size:8px;">SATILAN</span><span style="font-size:13px;font-weight:800;">${sat}</span></div></div></div></div>`;});h+=`</div></div>`;setTimeout(()=>setTxt(`cat-total-${idx}`,formatMoney(ct/exchangeRates[currentCurrency])),0);g+=ct;});el('stock-container').innerHTML=h;setTxt('grand-total-display',formatMoney(g/exchangeRates[currentCurrency]));filterStocks();};
+    window.renderSoldSummary=()=>{let y=el('stock-sel-year').value,m=el('stock-sel-month').value,it=Object.values(globalDB.businessData[currentBusinessId].stockRecords[`${y}-${m}`]||[]),h='';(globalDB.businessData[currentBusinessId].stockCategories||[]).forEach(c=>{let ci=it.filter(i=>i.cat===c),ch=`<b>${c}</b>`;ci.forEach(i=>{let sat=(i.startQty||0)+(i.orderQty||0)-(i.qty||0);if(sat>0)ch+=`<div style="display:flex;justify-content:space-between"><span>${i.name}</span><b>${sat} Adet</b></div>`;});if(ch.includes("Adet"))h+=`<div style="margin-bottom:10px">${ch}</div>`;});el('stock-sold-container').innerHTML=h||'Yok';};
+    window.updateStock=(id,f,v)=>{let p=`cirox_data/businessData/${currentBusinessId}/stockRecords/${el('stock-sel-year').value}-${el('stock-sel-month').value}`;database.ref(p).once('value',s=>{let d=s.val();for(let k in d)if(d[k].id===id)database.ref(p+'/'+k+'/'+f).set(parseNum(v)).then(()=>{logAction("Stok gncl.");renderStocks();});});};
+    
+    window.saveProductToStock=async()=>{
+        let n=el('new-item-name').value.trim(), p=parseNum(el('new-item-price').value), c=el('new-item-cat').value, b=el('new-item-barcode').value.trim(), th=parseNum(el('new-item-threshold').value)||5, bd=globalDB.businessData[currentBusinessId];
+        if(!n)return showAlert("Ürün adı boş olamaz!");if(c==="NEW_CAT"){c=el('new-custom-cat-name').value.toUpperCase();if(!bd.stockCategories)bd.stockCategories=[];if(!bd.stockCategories.includes(c))bd.stockCategories.push(c);await updateDBNode(`businessData/${currentBusinessId}/stockCategories`,bd.stockCategories);}
+        let y=el('stock-sel-year').value, m=el('stock-sel-month').value, path=`cirox_data/businessData/${currentBusinessId}/stockRecords/${y}-${m}`;
+        if(currentEditStockId){
+            database.ref(path).once('value',s=>{let d=s.val();for(let k in d){if(d[k].id===currentEditStockId){database.ref(path+'/'+k).update({name:n,cat:c,barcode:b,price:p,threshold:th}).then(()=>{closeModal('modal-stock');currentEditStockId=null;renderStocks();showToast("Güncellendi");logAction("Ürün güncellendi: "+n);});break;}}});
+        }else{
+            database.ref(path).push().set({id:Date.now(),cat:c,name:n,barcode:b,price:p,startQty:0,orderQty:0,qty:0,threshold:th}).then(()=>{closeModal('modal-stock');currentEditStockId=null;loadStockMonth();logAction("Ürün eklendi: "+n);});
+        }
+    };
+    
+    window.deleteStockItem=id=>showConfirm("Silinsin mi?",()=>{let p=`cirox_data/businessData/${currentBusinessId}/stockRecords/${el('stock-sel-year').value}-${el('stock-sel-month').value}`;database.ref(p).once('value',s=>{let d=s.val();for(let k in d)if(d[k].id===id)database.ref(p+'/'+k).remove().then(()=>{renderStocks();logAction("Ürün silindi.");});});});
+
+    window.goBack=()=>{
+        if(!currentUser)return;
+        if(activeModals.length>0){
+            let m=activeModals.pop(); el(m).style.display='none'; 
+            if(m==='modal-scanner') closeScanner(); return;
+        }
+        if(viewStack.length>1) history.back(); 
+        else if(userRole==='superadmin' && !isAdminImpersonating) navigate('view-superadmin');
+        else navigate('view-dashboard');
+    };
+
+    window.navigate=id=>{
+        if(viewStack[viewStack.length-1]!==id){
+            viewStack.push(id); history.pushState({view:id},'','#'+id);
+        }
+        window.applyViewTransition(id,true);
+    };
+
+    window.applyViewTransition=(id,c=false)=>{
+        document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+        if(el(id)) el(id).classList.add('active');
+        
+        let noNavViews = ['view-login','view-superadmin','view-settings','view-daily','view-staff-management','view-receivables','view-logs'];
+        el('bottom-nav').style.display = noNavViews.includes(id) ? 'none' : 'flex';
+        
+        if(['view-dashboard','view-ciro','view-stock','view-expense','view-calendar'].includes(id)){
+            document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+            if(id==='view-dashboard') document.querySelectorAll('.nav-item')[0].classList.add('active');
+            if(id==='view-ciro') document.querySelectorAll('.nav-item')[1].classList.add('active');
+            if(id==='view-stock') document.querySelectorAll('.nav-item')[2].classList.add('active');
+            if(id==='view-expense') document.querySelectorAll('.nav-item')[3].classList.add('active');
+            if(id==='view-calendar') document.querySelectorAll('.nav-item')[4].classList.add('active');
+        }
+        
+        if(id==='view-dashboard'){
+            updateDashboardStats();
+            if(el('btn-logs')) el('btn-logs').style.display=(userRole==='owner'||currentUser.canViewLogs)?'flex':'none';
+            if(el('btn-switch-branch')) el('btn-switch-branch').style.display = (userRole==='owner' || Object.keys(userBranchesObj).length > 1) ? 'flex' : 'none';
+        }
+        
+        if(id==='view-ciro')buildCalendar();if(id==='view-staff-management'){clearStaffForm();loadStaffList();}
+        if(id==='view-superadmin')renderSaas();if(id==='view-receivables')loadReceivables();if(id==='view-logs')loadLogs();
+        if(id==='view-expense'){if(c){if(el('new-exp-cat'))el('new-exp-cat').innerHTML='';if(el('new-exp-file'))el('new-exp-file').value='';}updateExpCategoryDropdown();loadExpenseMonth();}
+        if(id==='view-stock'){if(c&&el('new-item-cat'))el('new-item-cat').innerHTML='';updateCategoryDropdown();loadStockMonth();}
+        if(id==='view-calendar'){let d=new Date();if(!el('rem-sel-year').value)el('rem-sel-year').value=d.getFullYear();if(!el('rem-sel-month').value)el('rem-sel-month').value=d.getMonth()+1;buildReminderCalendar();}
+    };
+    
+    window.addEventListener('popstate', e => {
+        if(activeModals.length > 0) {
+            let m = activeModals.pop(); el(m).style.display = 'none';
+            if(m === 'modal-scanner') closeScanner();
+            if(e.state && e.state.view) history.pushState({view: e.state.view}, '', '#' + e.state.view); 
+            return;
+        }
+        let targetView = e.state && e.state.view ? e.state.view : (currentUser ? (userRole==='superadmin' && !isAdminImpersonating ? 'view-superadmin' : 'view-dashboard') : 'view-login');
+        let idx = viewStack.indexOf(targetView);
+        if(idx !== -1) viewStack = viewStack.slice(0, idx + 1);
+        else viewStack.push(targetView);
+        applyViewTransition(targetView);
+    });
+
+    window.shareWhatsApp=()=>window.location.href=`https://wa.me/?text=${encodeURIComponent("*"+currentBusinessName+"*\nNet Ciro: "+el('daily-total-display').innerText)}`;
+    window.shareExpenses=()=>{if(!currentBusinessId)return;let y=el('exp-sel-year').value,m=el('exp-sel-month').value,it=Object.values(globalDB.businessData[currentBusinessId].expenses[`${y}-${m}`]||[]),tx=`*${monthNames[m-1]} ${y} Giderler*\n\n`,t=0,cats=[...new Set(it.map(i=>i.cat))];cats.forEach(c=>{let ci=it.filter(i=>i.cat===c);if(ci.length>0){tx+=`[📁] *${c}*\n`;ci.forEach(i=>{tx+=`- ${i.name}: ${i.val} ₺\n`;t+=i.val;});tx+=`\n`;}});tx+=`[=] *TOPLAM GİDER: ${t.toLocaleString()} ₺*`;window.location.href=`https://wa.me/?text=${encodeURIComponent(tx)}`;};
+    window.shareStock=()=>window.location.href=`https://wa.me/?text=${encodeURIComponent("*Stok Özeti*\nToplam Değer: "+el('grand-total-display').innerText)}`;
+
+    document.addEventListener("DOMContentLoaded",()=>{let cy=new Date().getFullYear(),cm=new Date().getMonth()+1,yo='';for(let y=2020;y<=2035;y++)yo+=`<option value="${y}" ${y===cy?'selected':''}>${y}</option>`;['sel-year','exp-sel-year','stock-sel-year','rem-sel-year'].forEach(id=>{if(el(id))el(id).innerHTML=yo;});['sel-month','exp-sel-month','stock-sel-month','rem-sel-month'].forEach(id=>{if(el(id))el(id).value=cm;});if(localStorage.getItem('ciroxDark')==='yes'){document.body.classList.add('dark-mode');if(el('dark-icon'))el('dark-icon').className='fas fa-sun';}initDB();});
+</script>
+</body>
+</html>
